@@ -87,7 +87,7 @@
                         {% if record.vitals_spo2 %}<span>SpO2: <strong>{{ record.vitals_spo2 }}%</strong></span>{% endif %}
                     </div>
                     {% endif %}
-                    <div class="mt-2 text-xs text-slate-400">
+                    <div class="mt-2 text-xs text-slate-600">
                         By {{ record.author.get_full_name|default:record.author.username }} &middot; {{ record.created_at|date:"Y-m-d H:i" }}
                     </div>
                 </div>
