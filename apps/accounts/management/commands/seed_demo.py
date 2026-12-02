@@ -1,0 +1,186 @@
+from datetime import date, timedelta
+
+from django.core.management.base import BaseCommand
+from django.db import transaction
+from django.utils import timezone
+from django.utils.crypto import get_random_string
+
+from apps.accounts.models import User
+from apps.audit.models import AuditLog
+from apps.audit.services import log_audit_event, snapshot_fields
+from apps.escalations.models import Escalation
+from apps.patients.models import Consent, Patient, PatientRecord
+from apps.requests.models import MaterialRequest, SupportRequest, Urgency
+from apps.wards.models import Assignment, Ward
+
+
+class Command(BaseCommand):
+    help = "Seed demo data: 2 wards, all 7 staff roles, 5 patients with consent, requests, and escalations."
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        today = timezone.localdate()
+        demo_password = f"{get_random_string(10)}!1A"
+
+        # 1. Create 2 wards
+        ward_med, _ = Ward.objects.get_or_create(
+            code="GMW-01",
+            defaults={"name": "General Medical Ward", "ward_type": Ward.WardType.GENERAL, "capacity": 24},
+        )
+        ward_surg, _ = Ward.objects.get_or_create(
+            code="SW-01",
+            defaults={"name": "Surgical Ward", "ward_type": Ward.WardType.SURGICAL, "capacity": 18},
+        )
+
+        # 2. Create users for every role
+        role_specs = [
+            ("dr_ada", "Ada", "Nwosu", User.Role.DOCTOR, "DOC-001", ward_med),
+            ("nurse_joy", "Joy", "Olawale", User.Role.NURSE, "NRS-001", ward_med),
+            ("charge_ibrahim", "Ibrahim", "Sani", User.Role.CHARGE_NURSE, "CHN-001", ward_med),
+            ("matron_grace", "Grace", "Eze", User.Role.MATRON, "MAT-001", ward_surg),
+            ("porter_sam", "Samuel", "Okon", User.Role.SUPPORT_STAFF, "SUP-001", None),
+            ("store_kemi", "Kemi", "Balogun", User.Role.STORE_KEEPER, "STR-001", None),
+            ("admin_tunde", "Tunde", "Adebayo", User.Role.ADMIN, "ADM-001", None),
+        ]
+
+        users = {}
+        created_credentials = []
+        for username, first, last, role, staff_id, assigned_ward in role_specs:
+            user, created = User.objects.get_or_create(
+                username=username,
+                defaults={
+                    "first_name": first,
+                    "last_name": last,
+                    "role": role,
+                    "staff_id": staff_id,
+                    "is_active_duty": True,
+                    "is_staff": role == User.Role.ADMIN,
+                    "is_superuser": role == User.Role.ADMIN,
+                },
+            )
+            if created:
+                user.set_password(demo_password)
+                user.save()
+                created_credentials.append((username, role, demo_password))
+            users[role] = user
+
+            if assigned_ward is not None:
+                Assignment.objects.get_or_create(
+                    staff=user,
+                    ward=assigned_ward,
+                    defaults={"start_date": today - timedelta(days=7), "shift": Assignment.Shift.MORNING},
+                )
+
+        if not ward_med.head_nurse:
+            ward_med.head_nurse = users[User.Role.CHARGE_NURSE]
+            ward_med.save(update_fields=["head_nurse"])
+        if not ward_surg.head_nurse:
+            ward_surg.head_nurse = users[User.Role.MATRON]
+            ward_surg.save(update_fields=["head_nurse"])
+
+        # 3. Create 5 patients with Consent + initial PatientRecord
+        patient_specs = [
+            ("Amina", "Bello", date(1992, 5, 14), "F", "Fever and persistent headache", ward_med, "Penicillin"),
+            ("Chidi", "Okafor", date(1985, 3, 20), "M", "Hypertensive urgency", ward_med, ""),
+            ("Zainab", "Yusuf", date(2001, 11, 2), "F", "Acute malaria", ward_med, "Sulfa drugs"),
+            ("Emeka", "Nwachukwu", date(1978, 8, 9), "M", "Post-appendectomy recovery", ward_surg, ""),
+            ("Folake", "Adeyemi", date(1995, 1, 27), "F", "Cholecystitis observation", ward_surg, "Latex"),
+        ]
+
+        patients = []
+        for first, last, dob, sex, complaint, ward, allergies in patient_specs:
+            patient, p_created = Patient.objects.get_or_create(
+                first_name=first,
+                last_name=last,
+                date_of_birth=dob,
+                defaults={
+                    "sex": sex,
+                    "phone": "08000000000",
+                    "address": "Facility Catchment Area",
+                    "next_of_kin_name": f"{last} Family Contact",
+                    "next_of_kin_phone": "08099999999",
+                    "blood_group": "O+",
+                    "genotype": "AA",
+                    "allergies": allergies,
+                    "presenting_complaint": complaint,
+                    "current_ward": ward,
+                    "created_by": users[User.Role.NURSE],
+                },
+            )
+            patients.append(patient)
+            if p_created:
+                Consent.objects.create(
+                    patient=patient,
+                    purpose=Consent.DEFAULT_PURPOSE,
+                    consent_version=Consent.CURRENT_VERSION,
+                    given=True,
+                    recorded_by=users[User.Role.NURSE],
+                )
+                rec = PatientRecord.objects.create(
+                    patient=patient,
+                    record_type=PatientRecord.RecordType.VITALS,
+                    title="Admission Baseline Vitals",
+                    content="Initial nursing intake vitals.",
+                    vitals_bp="120/80",
+                    vitals_temp="37.1",
+                    vitals_pulse=78,
+                    vitals_spo2=98,
+                    author=users[User.Role.NURSE],
+                )
+                log_audit_event(
+                    actor=users[User.Role.NURSE],
+                    action=AuditLog.Action.CREATE,
+                    instance=patient,
+                    changes={
+                        f: {"before": None, "after": val}
+                        for f, val in snapshot_fields(patient, Patient.AUDIT_FIELDS).items()
+                    },
+                    patient_id=patient.pk,
+                    note="Seeded demo patient",
+                )
+                log_audit_event(
+                    actor=users[User.Role.NURSE],
+                    action=AuditLog.Action.CREATE,
+                    instance=rec,
+                    patient_id=patient.pk,
+                    note="Seeded baseline vitals",
+                )
+
+        # 4. Sample MaterialRequest, SupportRequest, and Escalation
+        MaterialRequest.objects.get_or_create(
+            requester=users[User.Role.SUPPORT_STAFF],
+            ward=ward_med,
+            items="Sterile examination gloves (Medium)",
+            defaults={
+                "quantity": "4 boxes",
+                "urgency": Urgency.URGENT,
+                "routed_to_role": User.Role.STORE_KEEPER,
+            },
+        )
+        SupportRequest.objects.get_or_create(
+            requester=users[User.Role.SUPPORT_STAFF],
+            ward=ward_surg,
+            category=SupportRequest.Category.CLEANING,
+            description="Deep clean Bay 2 after discharge",
+            defaults={
+                "urgency": Urgency.NORMAL,
+                "routed_to_role": User.Role.MATRON,
+            },
+        )
+        Escalation.objects.get_or_create(
+            raised_by=users[User.Role.NURSE],
+            ward=ward_med,
+            patient=patients[0],
+            target_type=Escalation.TargetType.SUPERIOR,
+            target_role=Escalation.TargetRole.CHARGE_NURSE,
+            reason="Patient temperature spiking to 39.2 C; requesting review",
+            defaults={"urgency": Urgency.URGENT},
+        )
+
+        self.stdout.write(self.style.SUCCESS("Demo data seeded successfully."))
+        if created_credentials:
+            self.stdout.write("Demo credentials (local dev only):")
+            for uname, role, pwd in created_credentials:
+                self.stdout.write(f"  - {uname} ({role}): {pwd}")
+        else:
+            self.stdout.write("Demo users already existed; passwords were not modified.")
