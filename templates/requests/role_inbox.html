@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Role Inbox · WardCare HMS{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Role Inbox ({{ user.get_role_display }})</h1>
+        <p class="mt-1 text-sm text-slate-600">Operational requests routed to your role. Updates apply inline via HTMX.</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Material Requests</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Requester</th>
+                        <th class="px-4 py-2 text-left">Items &amp; Qty</th>
+                        <th class="px-4 py-2 text-left">Urgency</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                        <th class="px-4 py-2 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in material_requests %}
+                        {% include "requests/partials/material_row.html" with req=req %}
+                    {% empty %}
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No material requests routed to your role.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Support Requests</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Requester</th>
+                        <th class="px-4 py-2 text-left">Category &amp; Details</th>
+                        <th class="px-4 py-2 text-left">Urgency</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                        <th class="px-4 py-2 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in support_requests %}
+                        {% include "requests/partials/support_row.html" with req=req %}
+                    {% empty %}
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No support requests routed to your role.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

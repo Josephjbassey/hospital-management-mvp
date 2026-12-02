@@ -1,0 +1,38 @@
+<tr id="escalation-row-{{ esc.pk }}">
+    <td class="px-4 py-3">{{ esc.ward.code }}</td>
+    <td class="px-4 py-3">{{ esc.raised_by.get_full_name|default:esc.raised_by.username }}</td>
+    <td class="px-4 py-3">
+        <div>{{ esc.reason }}</div>
+        {% if esc.patient and esc.viewer_can_open_patient %}
+        <a href="{% url 'patients:detail' esc.patient.pk %}" class="text-xs text-teal-700 hover:underline">Patient: {{ esc.patient.hospital_number }}</a>
+        {% elif esc.patient %}
+        <span class="text-xs text-slate-400">Patient linked (ward-restricted)</span>
+        {% endif %}
+        {% if esc.response_note %}
+        <div class="text-xs text-slate-500 mt-1">Note: {{ esc.response_note }}</div>
+        {% endif %}
+    </td>
+    <td class="px-4 py-3">{{ esc.get_urgency_display }}</td>
+    <td class="px-4 py-3 font-medium">{{ esc.get_status_display }}</td>
+    <td class="px-4 py-3 text-right space-x-1">
+        {% if esc.status == 'OPEN' or esc.status == 'ACCEPTED' %}
+        <form method="post" action="{% url 'escalations:action' esc.pk %}" hx-post="{% url 'escalations:action' esc.pk %}" hx-target="#escalation-row-{{ esc.pk }}" hx-swap="outerHTML" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="accept">
+            <button class="px-2 py-1 rounded bg-sky-100 text-sky-800 text-xs font-medium hover:bg-sky-200">Accept</button>
+        </form>
+        <form method="post" action="{% url 'escalations:action' esc.pk %}" hx-post="{% url 'escalations:action' esc.pk %}" hx-target="#escalation-row-{{ esc.pk }}" hx-swap="outerHTML" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="resolve">
+            <button class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-medium hover:bg-emerald-200">Resolve</button>
+        </form>
+        <form method="post" action="{% url 'escalations:action' esc.pk %}" hx-post="{% url 'escalations:action' esc.pk %}" hx-target="#escalation-row-{{ esc.pk }}" hx-swap="outerHTML" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="decline">
+            <button class="px-2 py-1 rounded bg-rose-100 text-rose-800 text-xs font-medium hover:bg-rose-200">Decline</button>
+        </form>
+        {% else %}
+        <span class="text-xs text-slate-400">Closed</span>
+        {% endif %}
+    </td>
+</tr>

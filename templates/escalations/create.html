@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Raise Escalation · WardCare HMS{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+    <h1 class="text-xl font-semibold text-slate-900">Raise Nurse Escalation</h1>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium text-slate-700">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <div class="flex justify-end space-x-3 pt-2">
+            <a href="{% url 'escalations:inbox' %}" class="px-4 py-2 rounded-lg border border-slate-300 text-sm text-slate-700">Cancel</a>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium">Send Escalation</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

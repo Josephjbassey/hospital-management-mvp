@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}My Requests · WardCare HMS{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">My Operational Requests</h1>
+            <p class="mt-1 text-sm text-slate-600">Track material and support requests you have submitted. No patient clinical data is exposed here.</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'requests:material_create' %}" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium">+ Material Request</a>
+            <a href="{% url 'requests:support_create' %}" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium">+ Support Request</a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Material Requests</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Items</th>
+                        <th class="px-4 py-2 text-left">Qty</th>
+                        <th class="px-4 py-2 text-left">Routed To</th>
+                        <th class="px-4 py-2 text-left">Urgency</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in material_requests %}
+                    <tr>
+                        <td class="px-4 py-2">{{ req.ward.code }}</td>
+                        <td class="px-4 py-2">{{ req.items }}</td>
+                        <td class="px-4 py-2">{{ req.quantity }}</td>
+                        <td class="px-4 py-2">{{ req.get_routed_to_role_display }}</td>
+                        <td class="px-4 py-2">{{ req.get_urgency_display }}</td>
+                        <td class="px-4 py-2 font-medium">{{ req.get_status_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No material requests submitted yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Support Requests</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Category</th>
+                        <th class="px-4 py-2 text-left">Description</th>
+                        <th class="px-4 py-2 text-left">Routed To</th>
+                        <th class="px-4 py-2 text-left">Urgency</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in support_requests %}
+                    <tr>
+                        <td class="px-4 py-2">{{ req.ward.code }}</td>
+                        <td class="px-4 py-2">{{ req.get_category_display }}</td>
+                        <td class="px-4 py-2">{{ req.description }}</td>
+                        <td class="px-4 py-2">{{ req.get_routed_to_role_display }}</td>
+                        <td class="px-4 py-2">{{ req.get_urgency_display }}</td>
+                        <td class="px-4 py-2 font-medium">{{ req.get_status_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No support requests submitted yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

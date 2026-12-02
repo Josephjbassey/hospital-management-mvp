@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Escalations · WardCare HMS{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">Clinical Escalations</h1>
+            <p class="mt-1 text-sm text-slate-600">Peer nurse assistance and escalations to Charge Nurse, Matron, or Doctor.</p>
+        </div>
+        {% if user.is_nursing %}
+        <a href="{% url 'escalations:create' %}" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium">+ Raise Escalation</a>
+        {% endif %}
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Incoming Escalations</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Raised By</th>
+                        <th class="px-4 py-2 text-left">Reason &amp; Patient</th>
+                        <th class="px-4 py-2 text-left">Urgency</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                        <th class="px-4 py-2 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for esc in incoming_escalations %}
+                        {% include "escalations/partials/escalation_row.html" with esc=esc %}
+                    {% empty %}
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No incoming escalations.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if user.is_nursing %}
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Escalations You Raised</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Target</th>
+                        <th class="px-4 py-2 text-left">Reason</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                        <th class="px-4 py-2 text-left">Response Note</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for esc in outgoing_escalations %}
+                    <tr>
+                        <td class="px-4 py-2">{{ esc.ward.code }}</td>
+                        <td class="px-4 py-2">{{ esc.get_target_type_display }} &rarr; {{ esc.get_target_role_display }}</td>
+                        <td class="px-4 py-2">{{ esc.reason }}</td>
+                        <td class="px-4 py-2 font-medium">{{ esc.get_status_display }}</td>
+                        <td class="px-4 py-2 text-slate-600">{{ esc.response_note|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">You have not raised any escalations.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
