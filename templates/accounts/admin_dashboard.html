@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin Overview · WardCare HMS{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Facility Administration</h1>
+        <p class="mt-1 text-sm text-slate-600">Manage wards, staff accounts, ward assignments, and review facility audit trails. Admin access does not bypass ward-scoped clinical privacy rules.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a href="/admin/" class="block p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-400 transition">
+            <h2 class="font-semibold text-slate-900">Django Admin Console</h2>
+            <p class="mt-1 text-sm text-slate-500">Manage users, wards, and time-bounded staff assignments.</p>
+        </a>
+        <a href="/requests/inbox/" class="block p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-400 transition">
+            <h2 class="font-semibold text-slate-900">Operational Requests Inbox</h2>
+            <p class="mt-1 text-sm text-slate-500">Review material and support requests routed to Admin.</p>
+        </a>
+        <a href="/audit/" class="block p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-400 transition">
+            <h2 class="font-semibold text-slate-900">Facility Audit Log</h2>
+            <p class="mt-1 text-sm text-slate-500">Inspect read-only append-only clinical and operational audit events.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}
