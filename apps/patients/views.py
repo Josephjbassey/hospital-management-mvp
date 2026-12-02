@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.shortcuts import get_object_or_404, redirect
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views import View
@@ -26,6 +27,7 @@ from .forms import (
     ConsentWithdrawalForm,
     PatientOnboardingForm,
     PatientRecordForm,
+    PatientTransferForm,
     PatientUpdateForm,
 )
 from .models import Consent, Patient, PatientRecord
@@ -45,13 +47,27 @@ class WardDashboardView(ClinicalRoleRequiredMixin, TemplateView):
             .select_related("current_ward", "created_by")
             .order_by("-admission_date")
         )
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            patients = patients.filter(
+                Q(first_name__icontains=query)
+                | Q(last_name__icontains=query)
+                | Q(hospital_number__icontains=query)
+            )
+        status_filter = self.request.GET.get("status", "").strip()
+        if status_filter in dict(Patient.Status.choices):
+            patients = patients.filter(status=status_filter)
+
         context["wards"] = wards
         context["patients"] = patients
+        context["search_query"] = query
+        context["status_filter"] = status_filter
+        context["status_choices"] = Patient.Status.choices
 
         # Phase 3 widgets: populated safely when those models exist
         try:
             from apps.escalations.models import Escalation
-            from apps.requests.models import MaterialRequest, SupportRequest
+            from apps.requests.models import MaterialRequest, RequestStatus, SupportRequest
 
             context["open_escalations"] = (
                 Escalation.objects.filter(
@@ -64,7 +80,7 @@ class WardDashboardView(ClinicalRoleRequiredMixin, TemplateView):
             context["open_material_requests"] = (
                 MaterialRequest.objects.filter(
                     ward_id__in=ward_ids,
-                    status__in=[MaterialRequest.Status.OPEN, MaterialRequest.Status.ACKNOWLEDGED],
+                    status__in=[RequestStatus.OPEN, RequestStatus.ACKNOWLEDGED],
                 )
                 .select_related("ward", "requester")
                 .order_by("-created_at")[:10]
@@ -72,7 +88,7 @@ class WardDashboardView(ClinicalRoleRequiredMixin, TemplateView):
             context["open_support_requests"] = (
                 SupportRequest.objects.filter(
                     ward_id__in=ward_ids,
-                    status__in=[SupportRequest.Status.OPEN, SupportRequest.Status.ACKNOWLEDGED],
+                    status__in=[RequestStatus.OPEN, RequestStatus.ACKNOWLEDGED],
                 )
                 .select_related("ward", "requester")
                 .order_by("-created_at")[:10]
@@ -360,3 +376,54 @@ class ConsentWithdrawView(WardAccessRequiredMixin, View):
                 "Consent withdrawal recorded. Historical care records are preserved per retention policy.",
             )
         return redirect(reverse("patients:detail", kwargs={"pk": patient.pk}))
+
+
+class PatientTransferView(WardAccessRequiredMixin, FormView):
+    """Transfer a patient to another ward and record the field diff in AuditLog."""
+
+    template_name = "patients/transfer.html"
+    form_class = PatientTransferForm
+
+    def get_patient(self) -> Patient:
+        return get_object_or_404(
+            Patient.objects.select_related("current_ward"), pk=self.kwargs["patient_id"]
+        )
+
+    def get_ward(self):
+        return self.get_patient().current_ward
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["current_ward"] = self.get_patient().current_ward
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["patient"] = self.get_patient()
+        return context
+
+    def form_valid(self, form):
+        patient = self.get_patient()
+        target_ward = form.cleaned_data["target_ward"]
+        note = form.cleaned_data.get("transfer_note", "").strip()
+        before = snapshot_fields(patient, Patient.AUDIT_FIELDS)
+        with transaction.atomic():
+            patient.current_ward = target_ward
+            patient.status = Patient.Status.TRANSFERRED
+            patient.save(update_fields=["current_ward", "status", "updated_at"])
+            after = snapshot_fields(patient, Patient.AUDIT_FIELDS)
+            diff = compute_field_diff(before, after)
+            log_audit_event(
+                actor=self.request.user,
+                action=AuditLog.Action.UPDATE,
+                instance=patient,
+                changes=diff,
+                ip_address=get_client_ip(self.request),
+                patient_id=patient.pk,
+                note=f"Transferred to {target_ward.code}" + (f": {note}" if note else ""),
+            )
+        messages.success(
+            self.request,
+            f"Patient {patient.full_name} transferred to {target_ward.name}.",
+        )
+        return redirect("patients:ward_dashboard")

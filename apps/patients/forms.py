@@ -168,3 +168,24 @@ class ConsentWithdrawalForm(forms.Form):
         label="Reason for withdrawal (optional)",
         widget=forms.Textarea(attrs={"class": INPUT_CLASS, "rows": 2}),
     )
+
+
+class PatientTransferForm(forms.Form):
+    """Form to transfer a patient to another ward with audit reason."""
+
+    target_ward = forms.ModelChoiceField(
+        queryset=Ward.objects.all(),
+        label="Destination Ward",
+        widget=forms.Select(attrs={"class": INPUT_CLASS}),
+    )
+    transfer_note = forms.CharField(
+        required=False,
+        label="Transfer Note (optional)",
+        widget=forms.Textarea(attrs={"class": INPUT_CLASS, "rows": 2}),
+    )
+
+    def __init__(self, *args, current_ward=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if current_ward is not None:
+            self.fields["target_ward"].queryset = Ward.objects.exclude(pk=current_ward.pk)
+

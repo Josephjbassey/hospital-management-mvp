@@ -18,6 +18,7 @@
         <div class="flex flex-wrap gap-2">
             <a href="{% url 'patients:record_add' patient.pk %}" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium">+ Add Record</a>
             <a href="{% url 'patients:edit' patient.pk %}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700">Edit Profile</a>
+            <a href="{% url 'patients:transfer' patient.pk %}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700">Transfer Ward</a>
             {% if can_view_audit %}
             <a href="/audit/patient/{{ patient.pk }}/" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700">Audit Trail</a>
             {% endif %}

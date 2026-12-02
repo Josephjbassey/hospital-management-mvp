@@ -137,3 +137,49 @@ def test_record_edit_and_view_create_audit_logs_and_no_hard_delete(client):
         patient_a.delete()
     with pytest.raises(PermissionError):
         record.delete()
+
+
+@pytest.mark.django_db
+def test_ward_dashboard_search_and_patient_transfer_revokes_old_ward_access(client):
+    ward_a, ward_b, nurse_a, _ = _create_ward_and_staff()
+    patient_a = Patient.objects.create(
+        first_name="Sadiq",
+        last_name="Bello",
+        date_of_birth=date(1988, 6, 15),
+        sex="M",
+        phone="08012340000",
+        address="10 Ring Rd",
+        next_of_kin_name="Hauwa Bello",
+        next_of_kin_phone="08012341111",
+        presenting_complaint="Chest pain",
+        current_ward=ward_a,
+    )
+    client.force_login(nurse_a)
+
+    # Search finds Sadiq
+    resp = client.get(reverse("patients:ward_dashboard"), {"q": "Sadiq"})
+    assert resp.status_code == 200
+    assert "Sadiq Bello" in resp.content.decode()
+
+    # Search for non-matching term hides Sadiq
+    resp = client.get(reverse("patients:ward_dashboard"), {"q": "Nonexistent"})
+    assert "Sadiq Bello" not in resp.content.decode()
+
+    # Transfer Sadiq from Ward A to Ward B
+    resp = client.post(
+        reverse("patients:transfer", kwargs={"patient_id": patient_a.pk}),
+        {"target_ward": ward_b.pk, "transfer_note": "Needs surgical consult"},
+    )
+    assert resp.status_code == 302
+    patient_a.refresh_from_db()
+    assert patient_a.current_ward == ward_b
+    assert patient_a.status == Patient.Status.TRANSFERRED
+
+    # Nurse A (assigned only to Ward A) immediately loses access to transferred patient
+    assert client.get(reverse("patients:detail", kwargs={"pk": patient_a.pk})).status_code == 403
+    assert AuditLog.objects.filter(
+        action=AuditLog.Action.UPDATE,
+        model_name="Patient",
+        object_id=str(patient_a.pk),
+        note__icontains="Transferred to SWB-01",
+    ).exists()
