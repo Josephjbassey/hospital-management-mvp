@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Clinical Record · {{ patient.full_name }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+    <h1 class="text-xl font-semibold text-slate-900">
+        {% if object %}Edit{% else %}Add{% endif %} Clinical Record for {{ patient.full_name }}
+    </h1>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium text-slate-700">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <div class="flex justify-end space-x-3 pt-2">
+            <a href="{% url 'patients:detail' patient.pk %}" class="px-4 py-2 rounded-lg border border-slate-300 text-sm text-slate-700">Cancel</a>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium">Save Record</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

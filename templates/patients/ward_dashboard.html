@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Ward Dashboard · WardCare HMS{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">Ward Clinical Dashboard</h1>
+            <p class="mt-1 text-sm text-slate-600">
+                Assigned wards:
+                {% for ward in wards %}
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-medium">{{ ward.name }} ({{ ward.code }})</span>
+                {% empty %}
+                    <span class="text-rose-600 font-medium">No active ward assignments</span>
+                {% endfor %}
+            </p>
+        </div>
+        <div class="flex items-center space-x-3">
+            <a href="{% url 'patients:onboard' %}" class="inline-flex items-center px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium">
+                + Onboard Patient
+            </a>
+            {% if user.is_nursing %}
+            <a href="/escalations/create/" class="inline-flex items-center px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium">
+                Raise Escalation
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-900">Current Patients ({{ patients|length }})</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-6 py-3 text-left font-medium">Hospital No.</th>
+                        <th class="px-6 py-3 text-left font-medium">Patient</th>
+                        <th class="px-6 py-3 text-left font-medium">Ward</th>
+                        <th class="px-6 py-3 text-left font-medium">Presenting Complaint</th>
+                        <th class="px-6 py-3 text-left font-medium">Status</th>
+                        <th class="px-6 py-3 text-right font-medium">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for patient in patients %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-3 font-mono text-xs text-slate-700">{{ patient.hospital_number }}</td>
+                        <td class="px-6 py-3 font-medium text-slate-900">{{ patient.full_name }}</td>
+                        <td class="px-6 py-3 text-slate-600">{{ patient.current_ward.code }}</td>
+                        <td class="px-6 py-3 text-slate-600 truncate max-w-xs">{{ patient.presenting_complaint }}</td>
+                        <td class="px-6 py-3">
+                            <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
+                                {{ patient.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3 text-right">
+                            <a href="{% url 'patients:detail' patient.pk %}" class="text-teal-700 hover:text-teal-900 font-medium">Open File</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-8 text-center text-slate-500">No patients in your currently assigned wards.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold text-slate-900">Open Ward Escalations</h2>
+                <a href="/escalations/" class="text-xs font-medium text-teal-700 hover:underline">View all</a>
+            </div>
+            <ul class="divide-y divide-slate-100 text-sm">
+                {% for esc in open_escalations %}
+                <li class="py-2.5 flex items-center justify-between">
+                    <div>
+                        <span class="font-medium text-slate-900">{{ esc.get_target_type_display }} &rarr; {{ esc.get_target_role_display }}</span>
+                        <p class="text-xs text-slate-500">{{ esc.reason|truncatewords:14 }}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-800">{{ esc.get_urgency_display }}</span>
+                </li>
+                {% empty %}
+                <li class="py-4 text-slate-500 text-center">No open escalations for your wards.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold text-slate-900">Open Ward Requests</h2>
+                <a href="/requests/my/" class="text-xs font-medium text-teal-700 hover:underline">Requests</a>
+            </div>
+            <ul class="divide-y divide-slate-100 text-sm">
+                {% for req in open_material_requests %}
+                <li class="py-2.5 flex items-center justify-between">
+                    <div>
+                        <span class="font-medium text-slate-900">Material: {{ req.items|truncatewords:8 }}</span>
+                        <p class="text-xs text-slate-500">Qty: {{ req.quantity }} &middot; {{ req.get_status_display }}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-xs font-medium bg-sky-50 text-sky-800">{{ req.get_urgency_display }}</span>
+                </li>
+                {% endfor %}
+                {% for req in open_support_requests %}
+                <li class="py-2.5 flex items-center justify-between">
+                    <div>
+                        <span class="font-medium text-slate-900">Support ({{ req.get_category_display }}): {{ req.description|truncatewords:8 }}</span>
+                        <p class="text-xs text-slate-500">{{ req.get_status_display }}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-xs font-medium bg-sky-50 text-sky-800">{{ req.get_urgency_display }}</span>
+                </li>
+                {% endfor %}
+                {% if not open_material_requests and not open_support_requests %}
+                <li class="py-4 text-slate-500 text-center">No open operational requests for your wards.</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

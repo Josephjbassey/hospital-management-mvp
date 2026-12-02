@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }} · WardCare HMS{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-3">
+                <h1 class="text-2xl font-semibold text-slate-900">{{ patient.full_name }}</h1>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-slate-200 text-slate-800">{{ patient.hospital_number }}</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">{{ patient.get_status_display }}</span>
+            </div>
+            <p class="mt-1 text-sm text-slate-600">
+                Ward: <strong>{{ patient.current_ward.name }}</strong> &middot;
+                DOB: {{ patient.date_of_birth }} &middot;
+                Sex: {{ patient.get_sex_display }}
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'patients:record_add' patient.pk %}" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium">+ Add Record</a>
+            <a href="{% url 'patients:edit' patient.pk %}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700">Edit Profile</a>
+            {% if can_view_audit %}
+            <a href="/audit/patient/{{ patient.pk }}/" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700">Audit Trail</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="space-y-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-sm">
+                <h2 class="font-semibold text-slate-900 border-b pb-2">Clinical Profile</h2>
+                <div><span class="text-slate-500">Phone:</span> {{ patient.phone }}</div>
+                <div><span class="text-slate-500">Address:</span> {{ patient.address }}</div>
+                <div><span class="text-slate-500">Next of Kin:</span> {{ patient.next_of_kin_name }} ({{ patient.next_of_kin_phone }})</div>
+                <div><span class="text-slate-500">Blood Group / Genotype:</span> {{ patient.blood_group|default:"—" }} / {{ patient.genotype|default:"—" }}</div>
+                <div><span class="text-slate-500">Allergies:</span> <span class="text-rose-700 font-medium">{{ patient.allergies|default:"None recorded" }}</span></div>
+                <div><span class="text-slate-500">Medical History:</span> {{ patient.medical_history|default:"None recorded" }}</div>
+                <div><span class="text-slate-500">Presenting Complaint:</span> {{ patient.presenting_complaint }}</div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-sm">
+                <h2 class="font-semibold text-slate-900 border-b pb-2">Informed Consent</h2>
+                {% if latest_consent %}
+                    <div><span class="text-slate-500">Version:</span> {{ latest_consent.consent_version }}</div>
+                    <div><span class="text-slate-500">Recorded:</span> {{ latest_consent.recorded_at|date:"Y-m-d H:i" }}</div>
+                    <div><span class="text-slate-500">Purpose:</span> {{ latest_consent.purpose }}</div>
+                    {% if latest_consent.withdrawn_at %}
+                        <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                            Consent withdrawn on {{ latest_consent.withdrawn_at|date:"Y-m-d H:i" }}.
+                            {% if latest_consent.withdrawal_reason %}Reason: {{ latest_consent.withdrawal_reason }}{% endif %}
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'patients:consent_withdraw' patient.pk %}" class="pt-2 space-y-2">
+                            {% csrf_token %}
+                            {{ withdrawal_form.withdrawal_reason }}
+                            <button type="submit" class="w-full py-1.5 px-3 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-medium">
+                                Record Consent Withdrawal
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p class="text-rose-600">No consent record found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
+            <h2 class="font-semibold text-slate-900 border-b pb-3 mb-4">Clinical Records Timeline</h2>
+            <div class="space-y-4">
+                {% for record in records %}
+                <div class="p-4 rounded-lg border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-teal-100 text-teal-800">{{ record.get_record_type_display }}</span>
+                            <h3 class="font-medium text-slate-900">{{ record.title }}</h3>
+                        </div>
+                        <a href="{% url 'patients:record_edit' record.pk %}" class="text-xs font-medium text-teal-700 hover:underline">Edit</a>
+                    </div>
+                    {% if record.content %}
+                    <p class="mt-2 text-sm text-slate-700 whitespace-pre-line">{{ record.content }}</p>
+                    {% endif %}
+                    {% if record.vitals_bp or record.vitals_temp or record.vitals_pulse or record.vitals_spo2 %}
+                    <div class="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
+                        {% if record.vitals_bp %}<span>BP: <strong>{{ record.vitals_bp }}</strong></span>{% endif %}
+                        {% if record.vitals_temp %}<span>Temp: <strong>{{ record.vitals_temp }} °C</strong></span>{% endif %}
+                        {% if record.vitals_pulse %}<span>Pulse: <strong>{{ record.vitals_pulse }} bpm</strong></span>{% endif %}
+                        {% if record.vitals_spo2 %}<span>SpO2: <strong>{{ record.vitals_spo2 }}%</strong></span>{% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="mt-2 text-xs text-slate-400">
+                        By {{ record.author.get_full_name|default:record.author.username }} &middot; {{ record.created_at|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-slate-500 text-center py-8">No clinical records recorded yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
