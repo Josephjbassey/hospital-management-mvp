@@ -183,3 +183,52 @@ def test_ward_dashboard_search_and_patient_transfer_revokes_old_ward_access(clie
         object_id=str(patient_a.pk),
         note__icontains="Transferred to SWB-01",
     ).exists()
+
+
+@pytest.mark.django_db
+def test_consent_withdrawal_preserves_clinical_records_and_logs_audit(client):
+    ward_a, _, nurse_a, _ = _create_ward_and_staff()
+    patient_a = Patient.objects.create(
+        first_name="Ngozi",
+        last_name="Eze",
+        date_of_birth=date(1994, 4, 12),
+        sex="F",
+        phone="08012349999",
+        address="22 Broad St",
+        next_of_kin_name="Chinedu Eze",
+        next_of_kin_phone="08012348888",
+        presenting_complaint="Migraine",
+        current_ward=ward_a,
+    )
+    consent = Consent.objects.create(
+        patient=patient_a,
+        purpose=Consent.DEFAULT_PURPOSE,
+        consent_version=Consent.CURRENT_VERSION,
+        given=True,
+        recorded_by=nurse_a,
+    )
+    record = PatientRecord.objects.create(
+        patient=patient_a,
+        record_type=PatientRecord.RecordType.NOTE,
+        title="Admission Note",
+        content="Neurological exam normal.",
+        author=nurse_a,
+    )
+
+    client.force_login(nurse_a)
+    resp = client.post(
+        reverse("patients:consent_withdraw", kwargs={"patient_id": patient_a.pk}),
+        {"withdrawal_reason": "Patient requested withdrawal after discharge"},
+    )
+    assert resp.status_code == 302
+    consent.refresh_from_db()
+    assert consent.withdrawn_at is not None
+    assert consent.withdrawn_by == nurse_a
+    # Historical clinical records must not be deleted on consent withdrawal
+    assert PatientRecord.objects.filter(pk=record.pk).exists()
+    assert AuditLog.objects.filter(
+        action=AuditLog.Action.UPDATE,
+        model_name="Consent",
+        object_id=str(consent.pk),
+        patient_id=patient_a.pk,
+    ).exists()

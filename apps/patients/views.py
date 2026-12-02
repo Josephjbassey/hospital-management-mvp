@@ -353,7 +353,7 @@ class ConsentWithdrawView(WardAccessRequiredMixin, View):
         consent = patient.latest_consent
         if consent and consent.withdrawn_at is None:
             form = ConsentWithdrawalForm(request.POST)
-            reason = form.data.get("withdrawal_reason", "")
+            reason = form.cleaned_data.get("withdrawal_reason", "") if form.is_valid() else ""
             with transaction.atomic():
                 consent.withdrawn_at = timezone.now()
                 consent.withdrawn_by = request.user
