@@ -11,7 +11,7 @@ from apps.audit.models import AuditLog
 from apps.audit.services import log_audit_event, snapshot_fields
 from apps.escalations.models import Escalation
 from apps.patients.models import Consent, Patient, PatientRecord
-from apps.requests.models import MaterialRequest, SupportRequest, Urgency
+from apps.requests.models import Equipment, InventoryItem, MaterialRequest, SupportRequest, Urgency
 from apps.wards.models import Assignment, Ward
 
 
@@ -47,6 +47,7 @@ class Command(BaseCommand):
             ("charge_ibrahim", "Ibrahim", "Sani", User.Role.CHARGE_NURSE, "Nursing Supervision", "CHN-001", ward_med),
             ("matron_grace", "Grace", "Eze", User.Role.MATRON, "Nursing Administration", "MAT-001", ward_surg),
             ("porter_sam", "Samuel", "Okon", User.Role.SUPPORT_STAFF, "Biomedical & Facility Support", "SUP-001", None),
+            ("biomed_samira", "Samira", "Bello", User.Role.BIOMED_TECH, "Biomedical Engineering", "BME-001", None),
             ("store_kemi", "Kemi", "Balogun", User.Role.STORE_KEEPER, "Central Medical Store", "STR-001", None),
             ("admin_tunde", "Tunde", "Adebayo", User.Role.ADMIN, "Hospital IT & Admin", "ADM-001", None),
         ]
@@ -187,6 +188,104 @@ class Command(BaseCommand):
             target_role=Escalation.TargetRole.CHARGE_NURSE,
             reason="Patient temperature spiking to 39.2 C; requesting review",
             defaults={"urgency": Urgency.URGENT},
+        )
+
+        # 5. Seed Biomedical Equipment Registry & Inventory Thresholds
+        eq_monitor, _ = Equipment.objects.get_or_create(
+            asset_tag="BME-GMW-001",
+            defaults={
+                "name": "Multiparameter Patient Monitor",
+                "category": Equipment.Category.MONITORING,
+                "ward": ward_med,
+                "manufacturer": "Mindray",
+                "serial_number": "MR-PM-88412",
+                "status": Equipment.Status.OPERATIONAL,
+                "last_calibrated_at": today - timedelta(days=90),
+                "next_calibration_due": today + timedelta(days=90),
+            },
+        )
+        eq_pump, _ = Equipment.objects.get_or_create(
+            asset_tag="BME-GMW-002",
+            defaults={
+                "name": "Syringe Infusion Pump",
+                "category": Equipment.Category.INFUSION,
+                "ward": ward_med,
+                "manufacturer": "B. Braun",
+                "serial_number": "BB-IP-22019",
+                "status": Equipment.Status.NEEDS_CALIBRATION,
+                "last_calibrated_at": today - timedelta(days=200),
+                "next_calibration_due": today - timedelta(days=15),
+            },
+        )
+        Equipment.objects.get_or_create(
+            asset_tag="BME-SW-001",
+            defaults={
+                "name": "Benchtop Centrifuge",
+                "category": Equipment.Category.LAB,
+                "ward": ward_surg,
+                "manufacturer": "Eppendorf",
+                "serial_number": "EP-CF-55102",
+                "status": Equipment.Status.OPERATIONAL,
+                "last_calibrated_at": today - timedelta(days=45),
+                "next_calibration_due": today + timedelta(days=135),
+            },
+        )
+        Equipment.objects.get_or_create(
+            asset_tag="BME-SW-002",
+            defaults={
+                "name": "Steam Autoclave 60L",
+                "category": Equipment.Category.STERILIZATION,
+                "ward": ward_surg,
+                "manufacturer": "Tuttnauer",
+                "serial_number": "TT-AC-90341",
+                "status": Equipment.Status.OPERATIONAL,
+                "last_calibrated_at": today - timedelta(days=60),
+                "next_calibration_due": today + timedelta(days=120),
+            },
+        )
+
+        InventoryItem.objects.get_or_create(
+            sku="SUP-IVC-18G",
+            defaults={
+                "name": "IV Cannula 18G",
+                "category": InventoryItem.Category.CONSUMABLE,
+                "quantity_on_hand": 4,
+                "reorder_threshold": 10,
+                "unit": "boxes",
+            },
+        )
+        InventoryItem.objects.get_or_create(
+            sku="LAB-RDT-001",
+            defaults={
+                "name": "Malaria RDT Reagent Kit",
+                "category": InventoryItem.Category.REAGENT,
+                "quantity_on_hand": 25,
+                "reorder_threshold": 10,
+                "unit": "kits",
+            },
+        )
+        InventoryItem.objects.get_or_create(
+            sku="BME-SP-001",
+            defaults={
+                "name": "SpO2 Finger Sensor Cable",
+                "category": InventoryItem.Category.SPARE_PART,
+                "quantity_on_hand": 2,
+                "reorder_threshold": 3,
+                "unit": "units",
+            },
+        )
+
+        SupportRequest.objects.get_or_create(
+            requester=users[User.Role.NURSE],
+            ward=ward_med,
+            equipment=eq_pump,
+            category=SupportRequest.Category.CALIBRATION,
+            description="Syringe pump flow-rate calibration overdue; verify occlusion alarm.",
+            defaults={
+                "downtime_status": SupportRequest.DowntimeStatus.DEGRADED,
+                "urgency": Urgency.URGENT,
+                "routed_to_role": User.Role.BIOMED_TECH,
+            },
         )
 
         self.stdout.write(self.style.SUCCESS("Demo data seeded successfully."))

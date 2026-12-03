@@ -20,7 +20,7 @@ def dashboard_redirect(request):
     if user.is_clinical():
         return redirect("patients:ward_dashboard")
     if user.is_support():
-        if user.role == user.Role.STORE_KEEPER:
+        if user.role in {user.Role.STORE_KEEPER, user.Role.BIOMED_TECH}:
             return redirect("requests:inbox")
         return redirect("requests:my_requests")
     if user.role == user.Role.ADMIN or user.is_superuser:

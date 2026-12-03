@@ -427,3 +427,17 @@ class PatientTransferView(WardAccessRequiredMixin, FormView):
             f"Patient {patient.full_name} transferred to {target_ward.name}.",
         )
         return redirect("patients:ward_dashboard")
+
+
+class PatientWristbandLookupView(ClinicalRoleRequiredMixin, View):
+    """Lookup patient by scanned wristband hospital_number (ward-checked)."""
+
+    def get(self, request):
+        code = request.GET.get("code", "").strip().upper()
+        if not code:
+            messages.error(request, "Enter or scan a patient wristband hospital number (e.g. HMS-2026-0001).")
+            return redirect("patients:ward_dashboard")
+        patient = get_object_or_404(Patient.objects.select_related("current_ward"), hospital_number=code)
+        if not user_has_ward_access(request.user, patient.current_ward_id):
+            raise PermissionDenied("You are not currently assigned to this patient's ward.")
+        return redirect("patients:detail", pk=patient.pk)

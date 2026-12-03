@@ -11,6 +11,7 @@ class User(AbstractUser):
         CHARGE_NURSE = "CHARGE_NURSE", "Charge Nurse"
         MATRON = "MATRON", "Matron"
         SUPPORT_STAFF = "SUPPORT_STAFF", "Support Staff"
+        BIOMED_TECH = "BIOMED_TECH", "Biomedical Technician"
         STORE_KEEPER = "STORE_KEEPER", "Store Keeper"
         ADMIN = "ADMIN", "Admin"
 
@@ -27,6 +28,7 @@ class User(AbstractUser):
     }
     SUPPORT_ROLES = {
         Role.SUPPORT_STAFF,
+        Role.BIOMED_TECH,
         Role.STORE_KEEPER,
     }
     AUDIT_VIEWER_ROLES = {

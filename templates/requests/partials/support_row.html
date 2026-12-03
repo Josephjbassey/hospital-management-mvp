@@ -1,7 +1,15 @@
 <tr id="support-row-{{ req.pk }}">
     <td class="px-4 py-3 font-medium text-slate-900">{{ req.ward.code }}</td>
     <td class="px-4 py-3 text-slate-700">{{ req.requester.get_full_name|default:req.requester.username }}</td>
-    <td class="px-4 py-3 text-slate-800"><span class="font-medium">{{ req.get_category_display }}:</span> {{ req.description }}</td>
+    <td class="px-4 py-3 text-slate-800">
+        <div><span class="font-medium">{{ req.get_category_display }}:</span> {{ req.description }}</div>
+        {% if req.equipment %}
+        <div class="text-xs mt-0.5">
+            Device: <a href="{% url 'requests:equipment_detail' req.equipment.asset_tag %}" class="font-mono font-semibold text-teal-800 hover:underline">{{ req.equipment.asset_tag }}</a>
+            ({{ req.get_downtime_status_display }})
+        </div>
+        {% endif %}
+    </td>
     <td class="px-4 py-3">
         <span class="px-2 py-0.5 rounded text-xs font-semibold {% if req.urgency == 'URGENT' %}bg-rose-100 text-rose-900{% else %}bg-slate-100 text-slate-800{% endif %}">
             {{ req.get_urgency_display }}

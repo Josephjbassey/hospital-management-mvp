@@ -40,7 +40,8 @@
                     <a href="/escalations/" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-teal-800 {% if '/escalations/' in request.path %}bg-teal-50 text-teal-800 font-semibold{% endif %}">Escalations</a>
                     {% endif %}
                     <a href="/requests/my/" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-teal-800 {% if request.path == '/requests/my/' %}bg-teal-50 text-teal-800 font-semibold{% endif %}">My Requests</a>
-                    {% if user.role == 'STORE_KEEPER' or user.role == 'MATRON' or user.role == 'ADMIN' or user.role == 'SUPPORT_STAFF' %}
+                    <a href="/requests/equipment/" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-teal-800 {% if '/requests/equipment/' in request.path %}bg-teal-50 text-teal-800 font-semibold{% endif %}">Equipment &amp; Stock</a>
+                    {% if user.role == 'STORE_KEEPER' or user.role == 'BIOMED_TECH' or user.role == 'MATRON' or user.role == 'ADMIN' or user.role == 'SUPPORT_STAFF' %}
                     <a href="/requests/inbox/" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-teal-800 {% if request.path == '/requests/inbox/' %}bg-teal-50 text-teal-800 font-semibold{% endif %}">Role Inbox</a>
                     {% endif %}
                     {% if user.role == 'MATRON' or user.role == 'ADMIN' %}
@@ -77,7 +78,8 @@
             <a href="/escalations/" class="px-2.5 py-1.5 rounded bg-white border border-slate-200">Escalations</a>
             {% endif %}
             <a href="/requests/my/" class="px-2.5 py-1.5 rounded bg-white border border-slate-200">My Requests</a>
-            {% if user.role == 'STORE_KEEPER' or user.role == 'MATRON' or user.role == 'ADMIN' or user.role == 'SUPPORT_STAFF' %}
+            <a href="/requests/equipment/" class="px-2.5 py-1.5 rounded bg-white border border-slate-200">Equipment</a>
+            {% if user.role == 'STORE_KEEPER' or user.role == 'BIOMED_TECH' or user.role == 'MATRON' or user.role == 'ADMIN' or user.role == 'SUPPORT_STAFF' %}
             <a href="/requests/inbox/" class="px-2.5 py-1.5 rounded bg-white border border-slate-200">Inbox</a>
             {% endif %}
         </nav>

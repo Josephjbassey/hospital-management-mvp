@@ -6,6 +6,7 @@ app_name = "patients"
 
 urlpatterns = [
     path("ward/", views.WardDashboardView.as_view(), name="ward_dashboard"),
+    path("lookup/", views.PatientWristbandLookupView.as_view(), name="wristband_lookup"),
     path("onboard/", views.PatientOnboardView.as_view(), name="onboard"),
     path("<int:pk>/", views.PatientDetailView.as_view(), name="detail"),
     path("<int:pk>/edit/", views.PatientUpdateView.as_view(), name="edit"),
