@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Access Restricted (403) · WardCare HMS{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto mt-12 bg-white rounded-xl border border-rose-200 p-8 text-center space-y-4">
+    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 text-rose-800 font-bold text-lg">
+        403
+    </div>
+    <h1 class="text-xl font-semibold text-slate-900">Access Restricted</h1>
+    <p class="text-sm text-slate-600">
+        {% if exception %}
+            {{ exception }}
+        {% else %}
+            You do not have permission to view this resource. Clinical records are restricted to staff with an active assignment to the patient's current ward.
+        {% endif %}
+    </p>
+    <div class="pt-2">
+        <a href="{% url 'accounts:dashboard' %}" class="inline-flex items-center px-4 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium active:translate-y-[1px] transition">
+            Return to My Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

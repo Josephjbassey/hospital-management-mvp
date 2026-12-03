@@ -36,5 +36,18 @@ def dashboard_redirect(request):
             return redirect("requests:inbox")
         return redirect("requests:my_requests")
     if user.role == user.Role.ADMIN or user.is_superuser:
-        return render(request, "accounts/admin_dashboard.html")
+        from apps.requests.models import MaterialRequest, RequestStatus, SupportRequest
+
+        open_statuses = [RequestStatus.OPEN, RequestStatus.ACKNOWLEDGED]
+        context = {
+            "admin_material_requests": MaterialRequest.objects.filter(routed_to_role=user.Role.ADMIN)
+            .select_related("ward", "requester", "acted_by")[:20],
+            "admin_support_requests": SupportRequest.objects.filter(routed_to_role=user.Role.ADMIN)
+            .select_related("ward", "requester", "acted_by")[:20],
+            "open_facility_tickets": (
+                MaterialRequest.objects.filter(status__in=open_statuses).count()
+                + SupportRequest.objects.filter(status__in=open_statuses).count()
+            ),
+        }
+        return render(request, "accounts/admin_dashboard.html", context)
     return redirect("requests:my_requests")

@@ -41,7 +41,26 @@
                 <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium">Filter</button>
             </form>
         </div>
-        <div class="overflow-x-auto">
+        <div class="md:hidden divide-y divide-slate-100">
+            {% for patient in patients %}
+            <div class="p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-medium text-slate-900">{{ patient.full_name }}</span>
+                    <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-800">{{ patient.hospital_number }}</span>
+                </div>
+                <div class="text-xs text-slate-600">
+                    Ward: <strong>{{ patient.current_ward.code }}</strong> &middot; {{ patient.get_status_display }}
+                </div>
+                <p class="text-xs text-slate-700">{{ patient.presenting_complaint|truncatewords:14 }}</p>
+                <div class="pt-1">
+                    <a href="{% url 'patients:detail' patient.pk %}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-medium">Open File</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-6 py-8 text-center text-sm text-slate-600">No patients in your currently assigned wards.</div>
+            {% endfor %}
+        </div>
+        <div class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-slate-600">
                     <tr>

@@ -50,10 +50,16 @@
                             {% if latest_consent.withdrawal_reason %}Reason: {{ latest_consent.withdrawal_reason }}{% endif %}
                         </div>
                     {% else %}
-                        <form method="post" action="{% url 'patients:consent_withdraw' patient.pk %}" class="pt-2 space-y-2">
+                        <form method="post" action="{% url 'patients:consent_withdraw' patient.pk %}"
+                              onsubmit="return confirm('Confirm recording withdrawal of informed consent? Historical care records will be preserved per facility retention policy.');"
+                              class="pt-2 space-y-2">
                             {% csrf_token %}
                             {{ withdrawal_form.withdrawal_reason }}
-                            <button type="submit" class="w-full py-1.5 px-3 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-medium">
+                            <label class="flex items-start space-x-2 text-xs text-slate-700 cursor-pointer">
+                                <input type="checkbox" name="confirm_withdrawal" required class="mt-0.5 h-4 w-4 rounded border-slate-300 text-rose-700 focus:ring-rose-600">
+                                <span>I confirm the patient requested consent withdrawal.</span>
+                            </label>
+                            <button type="submit" class="w-full py-2 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-medium active:translate-y-[1px] transition">
                                 Record Consent Withdrawal
                             </button>
                         </form>

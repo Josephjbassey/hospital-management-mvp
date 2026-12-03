@@ -1,24 +1,81 @@
 {% extends "base.html" %}
-{% block title %}Admin Overview · WardCare HMS{% endblock %}
+{% block title %}Admin &amp; IT Support Desk · WardCare HMS{% endblock %}
 {% block content %}
 <div class="space-y-6">
-    <div>
-        <h1 class="text-2xl font-semibold text-slate-900">Facility Administration</h1>
-        <p class="mt-1 text-sm text-slate-600">Manage wards, staff accounts, ward assignments, and review facility audit trails. Admin access does not bypass ward-scoped clinical privacy rules.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">Admin &amp; IT Support Ticket Desk</h1>
+            <p class="mt-1 text-sm text-slate-600">Triage operational and IT support tickets, manage ward assignments, and review facility audit logs. Clinical patient files remain ward-restricted.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="/admin/" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium active:translate-y-[1px] transition">Django Admin Console</a>
+            <a href="/audit/" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-medium">Facility Audit Log</a>
+        </div>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <a href="/admin/" class="block p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-400 transition">
-            <h2 class="font-semibold text-slate-900">Django Admin Console</h2>
-            <p class="mt-1 text-sm text-slate-500">Manage users, wards, and time-bounded staff assignments.</p>
-        </a>
-        <a href="/requests/inbox/" class="block p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-400 transition">
-            <h2 class="font-semibold text-slate-900">Operational Requests Inbox</h2>
-            <p class="mt-1 text-sm text-slate-500">Review material and support requests routed to Admin.</p>
-        </a>
-        <a href="/audit/" class="block p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-400 transition">
-            <h2 class="font-semibold text-slate-900">Facility Audit Log</h2>
-            <p class="mt-1 text-sm text-slate-500">Inspect read-only append-only clinical and operational audit events.</p>
-        </a>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="text-xs font-medium text-slate-600 uppercase">Open Facility Tickets</div>
+            <div class="mt-1 text-2xl font-semibold font-mono text-slate-900">{{ open_facility_tickets }}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="text-xs font-medium text-slate-600 uppercase">Admin Material Queue</div>
+            <div class="mt-1 text-2xl font-semibold font-mono text-slate-900">{{ admin_material_requests|length }}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="text-xs font-medium text-slate-600 uppercase">Admin Support Queue</div>
+            <div class="mt-1 text-2xl font-semibold font-mono text-slate-900">{{ admin_support_requests|length }}</div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Support &amp; IT Tickets Routed to Admin</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-700">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Requester</th>
+                        <th class="px-4 py-2 text-left">Category &amp; Details</th>
+                        <th class="px-4 py-2 text-left">Urgency</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                        <th class="px-4 py-2 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in admin_support_requests %}
+                        {% include "requests/partials/support_row.html" with req=req %}
+                    {% empty %}
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-600">No support tickets routed to Admin.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 class="font-semibold text-slate-900 mb-3">Material Requests Routed to Admin</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-slate-700">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Ward</th>
+                        <th class="px-4 py-2 text-left">Requester</th>
+                        <th class="px-4 py-2 text-left">Items &amp; Qty</th>
+                        <th class="px-4 py-2 text-left">Urgency</th>
+                        <th class="px-4 py-2 text-left">Status</th>
+                        <th class="px-4 py-2 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in admin_material_requests %}
+                        {% include "requests/partials/material_row.html" with req=req %}
+                    {% empty %}
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-600">No material requests routed to Admin.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

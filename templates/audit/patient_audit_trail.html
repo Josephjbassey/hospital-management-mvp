@@ -30,14 +30,23 @@
                         <td class="px-4 py-3">{{ entry.actor.username|default:"system" }}</td>
                         <td class="px-4 py-3 font-medium">{{ entry.action }}</td>
                         <td class="px-4 py-3">{{ entry.model_name }}#{{ entry.object_id }}</td>
-                        <td class="px-4 py-3 text-xs font-mono text-slate-700">
+                        <td class="px-4 py-3 text-xs text-slate-700">
                             {% if entry.changes %}
-                                {{ entry.changes }}
+                                <ul class="space-y-1">
+                                {% for field_name, delta in entry.changes.items %}
+                                    <li>
+                                        <span class="font-semibold text-slate-900">{{ field_name }}:</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 line-through">{{ delta.before|default:"—" }}</span>
+                                        <span class="text-slate-500">&rarr;</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-900 font-medium">{{ delta.after|default:"—" }}</span>
+                                    </li>
+                                {% endfor %}
+                                </ul>
                             {% else %}
                                 {{ entry.note|default:"—" }}
                             {% endif %}
                         </td>
-                        <td class="px-4 py-3 text-xs text-slate-500">{{ entry.ip_address|default:"—" }}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600">{{ entry.ip_address|default:"—" }}</td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No audit entries recorded yet.</td></tr>

@@ -69,3 +69,45 @@ def test_production_security_settings(monkeypatch):
     assert prod_settings.SESSION_COOKIE_SECURE is True
     assert prod_settings.CSRF_COOKIE_SECURE is True
     assert prod_settings.X_FRAME_OPTIONS == "DENY"
+
+
+@pytest.mark.django_db
+def test_django_admin_edit_writes_audit_log(client):
+    call_command("seed_demo")
+    admin_user = User.objects.get(username="admin_tunde")
+    patient = Patient.objects.first()
+
+    from apps.audit.models import AuditLog
+
+    client.force_login(admin_user)
+    resp = client.post(
+        reverse("admin:patients_patient_change", args=[patient.pk]),
+        {
+            "first_name": patient.first_name,
+            "last_name": patient.last_name,
+            "date_of_birth": patient.date_of_birth.isoformat(),
+            "sex": patient.sex,
+            "phone": "08099990000",
+            "address": patient.address,
+            "next_of_kin_name": patient.next_of_kin_name,
+            "next_of_kin_phone": patient.next_of_kin_phone,
+            "blood_group": patient.blood_group,
+            "genotype": patient.genotype,
+            "allergies": patient.allergies,
+            "medical_history": patient.medical_history,
+            "presenting_complaint": patient.presenting_complaint,
+            "current_ward": patient.current_ward_id,
+            "admission_date_0": patient.admission_date.date().isoformat(),
+            "admission_date_1": patient.admission_date.time().strftime("%H:%M:%S"),
+            "status": patient.status,
+            "created_by": patient.created_by_id,
+        },
+    )
+    assert resp.status_code == 302
+    assert AuditLog.objects.filter(
+        actor=admin_user,
+        action=AuditLog.Action.UPDATE,
+        model_name="Patient",
+        object_id=str(patient.pk),
+        note="Admin console edit",
+    ).exists()
