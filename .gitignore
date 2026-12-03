@@ -82,3 +82,5 @@ Thumbs.db
 
 # Documentation
 brag-output/
+video/work/*
+video/raw/*
