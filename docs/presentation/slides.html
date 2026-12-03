@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WardCare HMS — IT Project Defense Slide Deck</title>
+<style>
+  :root {
+    --bg: #FAF9F5;
+    --surface: #FFFFFF;
+    --ink: #141413;
+    --muted: #475569;
+    --teal: #0F766E;
+    --teal-soft: #CCFBF1;
+    --amber: #B45309;
+    --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .deck {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .slide {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 44px 48px;
+    min-height: 580px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+  }
+  .slide.active { display: block; }
+  .pill {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 36px; margin: 14px 0 10px; line-height: 1.2; }
+  h2 { font-size: 28px; margin: 14px 0 12px; }
+  p, li { font-size: 17px; line-height: 1.55; color: #334155; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+  th { background: #F1F5F9; font-weight: 700; }
+  code { background: #F1F5F9; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
+  .qa-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
+  .qa-q { font-weight: 700; color: var(--teal); margin-bottom: 4px; font-size: 15px; }
+  .qa-a { margin: 0; font-size: 14px; color: #334155; }
+  .controls {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.95);
+    border-top: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .btn {
+    background: var(--teal); color: #fff; border: none;
+    padding: 9px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;
+  }
+  .btn.sec { background: #E2E8F0; color: var(--ink); }
+  @media print {
+    .slide { display: block !important; page-break-after: always; margin-bottom: 24px; box-shadow: none; }
+    .controls { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+  <section class="slide active">
+    <span class="pill">IT Project Defense · Slide 1</span>
+    <h1>WardCare HMS — Hospital Management System MVP</h1>
+    <p>A compliance-first, ward-scoped Hospital Management System built with <strong>Django 5, HTMX, Tailwind CSS, and PostgreSQL</strong>.</p>
+    <div class="grid">
+      <div class="card"><h3>Digital Onboarding</h3><p>Multi-section admission with auto-generated <code>HMS-YYYY-NNNN</code> and mandatory affirmative consent.</p></div>
+      <div class="card"><h3>Ward-Scoped RBAC</h3><p>Clinicians view and edit only patients in wards where they hold an active time-bounded assignment.</p></div>
+      <div class="card"><h3>Support Separation</h3><p>Material &amp; support requests route by role with zero patient clinical data exposure.</p></div>
+      <div class="card"><h3>Immutable Audit</h3><p>Append-only <code>AuditLog</code> records every create, update diff, and clinical view.</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <span class="pill">Architecture · Slide 2</span>
+    <h2>System Architecture &amp; 6 Modular Apps</h2>
+    <div class="grid">
+      <div class="card"><h3><code>apps.accounts</code></h3><p>Custom <code>User</code> with <code>role</code>, <code>department</code>, <code>staff_id</code>, Group sync, and <code>seed_demo</code>.</p></div>
+      <div class="card"><h3><code>apps.wards</code></h3><p><code>Ward</code>, time-bounded <code>Assignment</code>, <code>WardAccessRequiredMixin</code>.</p></div>
+      <div class="card"><h3><code>apps.patients</code></h3><p><code>Patient</code>, <code>Consent</code>, <code>PatientRecord</code>, ward dashboard, transfer &amp; search.</p></div>
+      <div class="card"><h3><code>apps.requests</code></h3><p><code>MaterialRequest</code> &amp; <code>SupportRequest</code> with HTMX role inboxes.</p></div>
+      <div class="card"><h3><code>apps.escalations</code></h3><p>Peer/superior <code>Escalation</code>s and 30-second HTMX alert badge.</p></div>
+      <div class="card"><h3><code>apps.audit</code></h3><p>Append-only <code>AuditLog</code> and read-only patient/facility audit views.</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <span class="pill">Roles &amp; Departments · Slide 3</span>
+    <h2>7 Department Roles &amp; Access Matrix</h2>
+    <table>
+      <thead><tr><th>Role</th><th>Department</th><th>Demo Username</th><th>Clinical Access</th><th>Audit Access</th></tr></thead>
+      <tbody>
+        <tr><td>Doctor</td><td>Internal Medicine</td><td><code>dr_ada</code></td><td>Assigned wards only</td><td>Assigned wards</td></tr>
+        <tr><td>Nurse</td><td>Nursing (Medical)</td><td><code>nurse_joy</code></td><td>Assigned wards only</td><td>No</td></tr>
+        <tr><td>Charge Nurse</td><td>Nursing Supervision</td><td><code>charge_ibrahim</code></td><td>Assigned wards only</td><td>No</td></tr>
+        <tr><td>Matron</td><td>Nursing Administration</td><td><code>matron_grace</code></td><td>Assigned wards only</td><td>Facility-wide</td></tr>
+        <tr><td>Support Staff</td><td>Biomedical &amp; Facility</td><td><code>porter_sam</code></td><td>Blocked (403)</td><td>No</td></tr>
+        <tr><td>Store Keeper</td><td>Central Medical Store</td><td><code>store_kemi</code></td><td>Blocked (403)</td><td>No</td></tr>
+        <tr><td>Admin</td><td>Hospital IT &amp; Admin</td><td><code>admin_tunde</code></td><td>Blocked on clinical views</td><td>Facility-wide</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide">
+    <span class="pill">Lecturer Q&amp;A · Slide 4</span>
+    <h2>Q&amp;A: Clinical Roles (Nurse, Doctor, Charge Nurse, Matron)</h2>
+    <div class="qa-item"><div class="qa-q">Q1 (Nurse): How do you enforce informed consent before admission?</div><p class="qa-a"><code>PatientOnboardingForm</code> requires an unchecked <code>consent_given</code> boolean and creates <code>Patient</code>, <code>Consent</code>, initial <code>PatientRecord</code>, and <code>AuditLog</code> inside one atomic transaction.</p></div>
+    <div class="qa-item"><div class="qa-q">Q2 (Doctor): How do you stop a doctor from opening another ward's patient?</div><p class="qa-a">Every clinical view uses <code>WardAccessRequiredMixin</code>, which checks <code>Assignment.objects.current()</code>. Unassigned wards immediately raise <code>403 PermissionDenied</code>.</p></div>
+    <div class="qa-item"><div class="qa-q">Q3 (Transfer): What happens when a patient is transferred to a new ward?</div><p class="qa-a"><code>PatientTransferView</code> updates <code>current_ward</code>, logs the diff in <code>AuditLog</code>, and clinicians in the old ward immediately lose access.</p></div>
+    <div class="qa-item"><div class="qa-q">Q4 (Charge Nurse / Matron): How do escalations update live without WebSockets?</div><p class="qa-a">Actions use HTMX <code>hx-post</code> to swap table rows inline, and the header alert badge polls <code>/escalations/badge/</code> every 30 seconds.</p></div>
+  </section>
+
+  <section class="slide">
+    <span class="pill">Lecturer Q&amp;A · Slide 5</span>
+    <h2>Q&amp;A: Support, Store Keeper, Admin &amp; Deployment</h2>
+    <div class="qa-item"><div class="qa-q">Q5 (Support Staff): Can porters or biomedical support see patient diagnoses?</div><p class="qa-a">No. <code>MaterialRequest</code> and <code>SupportRequest</code> contain only operational fields, and support roles get <code>403 Forbidden</code> on all clinical routes.</p></div>
+    <div class="qa-item"><div class="qa-q">Q6 (Store Keeper): How are requests routed and closed?</div><p class="qa-a">Tickets route via <code>routed_to_role</code> to the matching <code>RoleInboxView</code>, where handlers acknowledge, fulfil, or reject with actor and timestamp attribution.</p></div>
+    <div class="qa-item"><div class="qa-q">Q7 (Admin &amp; Audit): Can audit logs or patient files ever be deleted?</div><p class="qa-a">No. <code>Patient</code>, <code>Consent</code>, <code>PatientRecord</code>, and <code>AuditLog</code> override <code>delete()</code> to raise <code>PermissionError</code>, and <code>AuditLog.save()</code> blocks updates.</p></div>
+    <div class="qa-item"><div class="qa-q">Q8 (Render Hosting): How is this deployed with default test credentials?</div><p class="qa-a">Via <code>render.yaml</code>, <code>build.sh</code>, <code>gunicorn</code>, <code>WhiteNoise</code>, and <code>SHOW_DEMO_CREDENTIALS=True</code> + <code>DEMO_USER_PASSWORD</code> in Render environment variables.</p></div>
+  </section>
+</div>
+
+<div class="controls">
+  <button class="btn sec" onclick="step(-1)">&larr; Previous</button>
+  <span id="counter" style="font-size:14px;font-weight:600;">Slide 1 / 5</span>
+  <button class="btn" onclick="step(1)">Next &rarr;</button>
+</div>
+<script>
+  let idx = 0;
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  function show(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    counter.textContent = `Slide ${idx + 1} / ${slides.length}`;
+  }
+  function step(d) { show(idx + d); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+</script>
+</body>
+</html>
