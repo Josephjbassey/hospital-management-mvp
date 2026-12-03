@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WardCare HMS — IT Project Defense Slide Deck</title>
+<title>WardCare HMS — In-Depth IT Project Defense Deck</title>
 <style>
   :root {
     --bg: #FAF9F5;
@@ -13,6 +13,7 @@
     --teal: #0F766E;
     --teal-soft: #CCFBF1;
     --amber: #B45309;
+    --amber-soft: #FEF3C7;
     --border: #E2E8F0;
   }
   * { box-sizing: border-box; }
@@ -22,63 +23,52 @@
     background: var(--bg);
     color: var(--ink);
   }
-  .deck {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 32px 24px 80px;
-  }
+  .deck { max-width: 1120px; margin: 0 auto; padding: 28px 24px 88px; }
   .slide {
     display: none;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 18px;
-    padding: 44px 48px;
-    min-height: 580px;
+    padding: 40px 46px;
+    min-height: 610px;
     box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
   }
   .slide.active { display: block; }
   .pill {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--teal-soft);
-    color: var(--teal);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    background: var(--teal-soft); color: var(--teal);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
   }
-  h1 { font-size: 36px; margin: 14px 0 10px; line-height: 1.2; }
-  h2 { font-size: 28px; margin: 14px 0 12px; }
-  p, li { font-size: 17px; line-height: 1.55; color: #334155; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  h1 { font-size: 34px; margin: 14px 0 10px; line-height: 1.2; }
+  h2 { font-size: 26px; margin: 12px 0 12px; }
+  p, li { font-size: 16px; line-height: 1.55; color: #334155; }
+  ul { padding-left: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 18px; }
   .card {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--teal);
-    border-radius: 12px;
-    padding: 16px 18px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-left: 4px solid var(--teal); border-radius: 12px; padding: 15px 17px;
   }
-  .card h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
-  .card p { margin: 0; font-size: 14px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
-  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+  .card.amber { border-left-color: var(--amber); }
+  .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13.5px; }
+  th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
   th { background: #F1F5F9; font-weight: 700; }
-  code { background: #F1F5F9; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
-  .qa-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
-  .qa-q { font-weight: 700; color: var(--teal); margin-bottom: 4px; font-size: 15px; }
-  .qa-a { margin: 0; font-size: 14px; color: #334155; }
+  code { background: #F1F5F9; padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
+  .qa-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 13px 16px; margin-bottom: 10px; }
+  .qa-q { font-weight: 700; color: var(--teal); margin-bottom: 4px; font-size: 14.5px; }
+  .qa-a { margin: 0; font-size: 13.5px; color: #334155; }
+  .flow {
+    background: #0F172A; color: #E2E8F0; padding: 16px 20px; border-radius: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.6; overflow-x: auto;
+  }
   .controls {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(255,255,255,0.95);
-    border-top: 1px solid var(--border);
-    padding: 12px 24px;
-    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.96); border-top: 1px solid var(--border);
+    padding: 12px 24px; display: flex; justify-content: space-between; align-items: center;
   }
-  .btn {
-    background: var(--teal); color: #fff; border: none;
-    padding: 9px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;
-  }
+  .btn { background: var(--teal); color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
   .btn.sec { background: #E2E8F0; color: var(--ink); }
   @media print {
     .slide { display: block !important; page-break-after: always; margin-bottom: 24px; box-shadow: none; }
@@ -88,70 +78,158 @@
 </head>
 <body>
 <div class="deck">
+  <!-- Slide 1 -->
   <section class="slide active">
-    <span class="pill">IT Project Defense · Slide 1</span>
-    <h1>WardCare HMS — Hospital Management System MVP</h1>
-    <p>A compliance-first, ward-scoped Hospital Management System built with <strong>Django 5, HTMX, Tailwind CSS, and PostgreSQL</strong>.</p>
+    <span class="pill">Slide 1 · Executive Summary</span>
+    <h1>WardCare HMS — Compliance-First Hospital Management System</h1>
+    <p>An academic &amp; clinic-ready MVP built with <strong>Django 5.2, HTMX, Tailwind CSS, and PostgreSQL</strong>, combining ward-scoped clinical privacy with biomedical equipment &amp; store operations.</p>
     <div class="grid">
-      <div class="card"><h3>Digital Onboarding</h3><p>Multi-section admission with auto-generated <code>HMS-YYYY-NNNN</code> and mandatory affirmative consent.</p></div>
-      <div class="card"><h3>Ward-Scoped RBAC</h3><p>Clinicians view and edit only patients in wards where they hold an active time-bounded assignment.</p></div>
-      <div class="card"><h3>Support Separation</h3><p>Material &amp; support requests route by role with zero patient clinical data exposure.</p></div>
-      <div class="card"><h3>Immutable Audit</h3><p>Append-only <code>AuditLog</code> records every create, update diff, and clinical view.</p></div>
+      <div class="card"><h3>Digital Onboarding</h3><p>4-section admission with auto-generated <code>HMS-YYYY-NNNN</code> and mandatory affirmative NDPA consent.</p></div>
+      <div class="card"><h3>Ward-Scoped RBAC</h3><p>Time-bounded <code>Assignment</code>s restrict clinical charts strictly to currently assigned ward staff.</p></div>
+      <div class="card amber"><h3>Biomedical &amp; Store Layer</h3><p>Equipment registry, overdue calibration alerts, QR asset tags, fault tickets, and stock thresholds.</p></div>
+      <div class="card"><h3>Immutable Audit Trail</h3><p>Append-only <code>AuditLog</code> records every create, update diff, clinical view, and Django Admin edit.</p></div>
     </div>
   </section>
 
+  <!-- Slide 2 -->
   <section class="slide">
-    <span class="pill">Architecture · Slide 2</span>
-    <h2>System Architecture &amp; 6 Modular Apps</h2>
-    <div class="grid">
-      <div class="card"><h3><code>apps.accounts</code></h3><p>Custom <code>User</code> with <code>role</code>, <code>department</code>, <code>staff_id</code>, Group sync, and <code>seed_demo</code>.</p></div>
-      <div class="card"><h3><code>apps.wards</code></h3><p><code>Ward</code>, time-bounded <code>Assignment</code>, <code>WardAccessRequiredMixin</code>.</p></div>
-      <div class="card"><h3><code>apps.patients</code></h3><p><code>Patient</code>, <code>Consent</code>, <code>PatientRecord</code>, ward dashboard, transfer &amp; search.</p></div>
-      <div class="card"><h3><code>apps.requests</code></h3><p><code>MaterialRequest</code> &amp; <code>SupportRequest</code> with HTMX role inboxes.</p></div>
-      <div class="card"><h3><code>apps.escalations</code></h3><p>Peer/superior <code>Escalation</code>s and 30-second HTMX alert badge.</p></div>
-      <div class="card"><h3><code>apps.audit</code></h3><p>Append-only <code>AuditLog</code> and read-only patient/facility audit views.</p></div>
-    </div>
-  </section>
-
-  <section class="slide">
-    <span class="pill">Roles &amp; Departments · Slide 3</span>
-    <h2>7 Department Roles &amp; Access Matrix</h2>
+    <span class="pill">Slide 2 · Problem &amp; Gap Analysis</span>
+    <h2>Why Existing Workflows Fail Small &amp; Mid-Sized Clinics</h2>
     <table>
-      <thead><tr><th>Role</th><th>Department</th><th>Demo Username</th><th>Clinical Access</th><th>Audit Access</th></tr></thead>
+      <thead><tr><th>Challenge</th><th>Paper / Legacy Status Quo</th><th>WardCare HMS Solution</th></tr></thead>
       <tbody>
-        <tr><td>Doctor</td><td>Internal Medicine</td><td><code>dr_ada</code></td><td>Assigned wards only</td><td>Assigned wards</td></tr>
-        <tr><td>Nurse</td><td>Nursing (Medical)</td><td><code>nurse_joy</code></td><td>Assigned wards only</td><td>No</td></tr>
-        <tr><td>Charge Nurse</td><td>Nursing Supervision</td><td><code>charge_ibrahim</code></td><td>Assigned wards only</td><td>No</td></tr>
-        <tr><td>Matron</td><td>Nursing Administration</td><td><code>matron_grace</code></td><td>Assigned wards only</td><td>Facility-wide</td></tr>
-        <tr><td>Support Staff</td><td>Biomedical &amp; Facility</td><td><code>porter_sam</code></td><td>Blocked (403)</td><td>No</td></tr>
-        <tr><td>Store Keeper</td><td>Central Medical Store</td><td><code>store_kemi</code></td><td>Blocked (403)</td><td>No</td></tr>
-        <tr><td>Admin</td><td>Hospital IT &amp; Admin</td><td><code>admin_tunde</code></td><td>Blocked on clinical views</td><td>Facility-wide</td></tr>
+        <tr><td>Patient Intake</td><td>Loose paper folders, missing vitals, verbal consent</td><td>Validated onboarding form + mandatory <code>Consent</code> record</td></tr>
+        <tr><td>Data Privacy</td><td>Anyone on the network or desk can read any patient file</td><td><code>WardAccessRequiredMixin</code> + <code>403</code> for unassigned/support roles</td></tr>
+        <tr><td>Equipment &amp; Supplies</td><td>Verbal fault calls, missed calibrations, sudden stockouts</td><td><code>Equipment</code> calibration alerts, QR fault tickets, <code>InventoryItem</code> thresholds</td></tr>
+        <tr><td>Accountability</td><td>Silent edits or deleted records with no trace</td><td>Non-deletable clinical models + append-only before/after <code>AuditLog</code></td></tr>
       </tbody>
     </table>
   </section>
 
+  <!-- Slide 3 -->
   <section class="slide">
-    <span class="pill">Lecturer Q&amp;A · Slide 4</span>
-    <h2>Q&amp;A: Clinical Roles (Nurse, Doctor, Charge Nurse, Matron)</h2>
-    <div class="qa-item"><div class="qa-q">Q1 (Nurse): How do you enforce informed consent before admission?</div><p class="qa-a"><code>PatientOnboardingForm</code> requires an unchecked <code>consent_given</code> boolean and creates <code>Patient</code>, <code>Consent</code>, initial <code>PatientRecord</code>, and <code>AuditLog</code> inside one atomic transaction.</p></div>
-    <div class="qa-item"><div class="qa-q">Q2 (Doctor): How do you stop a doctor from opening another ward's patient?</div><p class="qa-a">Every clinical view uses <code>WardAccessRequiredMixin</code>, which checks <code>Assignment.objects.current()</code>. Unassigned wards immediately raise <code>403 PermissionDenied</code>.</p></div>
-    <div class="qa-item"><div class="qa-q">Q3 (Transfer): What happens when a patient is transferred to a new ward?</div><p class="qa-a"><code>PatientTransferView</code> updates <code>current_ward</code>, logs the diff in <code>AuditLog</code>, and clinicians in the old ward immediately lose access.</p></div>
-    <div class="qa-item"><div class="qa-q">Q4 (Charge Nurse / Matron): How do escalations update live without WebSockets?</div><p class="qa-a">Actions use HTMX <code>hx-post</code> to swap table rows inline, and the header alert badge polls <code>/escalations/badge/</code> every 30 seconds.</p></div>
+    <span class="pill">Slide 3 · System Architecture</span>
+    <h2>6 Modular Django Apps &amp; Request Flow</h2>
+    <div class="grid">
+      <div class="card"><h3><code>apps.accounts</code></h3><p>Custom <code>User</code> (8 roles + <code>department</code>), Django <code>Group</code> sync, role dashboard router, <code>seed_demo</code>.</p></div>
+      <div class="card"><h3><code>apps.wards</code></h3><p><code>Ward</code>, time-bounded <code>Assignment</code>, <code>ClinicalRoleRequiredMixin</code>, <code>WardAccessRequiredMixin</code>.</p></div>
+      <div class="card"><h3><code>apps.patients</code></h3><p><code>Patient</code>, <code>Consent</code>, <code>PatientRecord</code>, ward search, transfer, wristband lookup, Admin audit hook.</p></div>
+      <div class="card amber"><h3><code>apps.requests</code></h3><p><code>Equipment</code>, <code>InventoryItem</code>, <code>MaterialRequest</code>, <code>SupportRequest</code>, QR detail &amp; HTMX inbox.</p></div>
+      <div class="card amber"><h3><code>apps.escalations</code></h3><p>Peer/superior <code>Escalation</code>s, HTMX row actions, 30s polled notification badge.</p></div>
+      <div class="card"><h3><code>apps.audit</code></h3><p>Append-only <code>AuditLog</code>, <code>compute_field_diff()</code>, read-only patient &amp; facility trails.</p></div>
+    </div>
   </section>
 
+  <!-- Slide 4 -->
   <section class="slide">
-    <span class="pill">Lecturer Q&amp;A · Slide 5</span>
-    <h2>Q&amp;A: Support, Store Keeper, Admin &amp; Deployment</h2>
-    <div class="qa-item"><div class="qa-q">Q5 (Support Staff): Can porters or biomedical support see patient diagnoses?</div><p class="qa-a">No. <code>MaterialRequest</code> and <code>SupportRequest</code> contain only operational fields, and support roles get <code>403 Forbidden</code> on all clinical routes.</p></div>
-    <div class="qa-item"><div class="qa-q">Q6 (Store Keeper): How are requests routed and closed?</div><p class="qa-a">Tickets route via <code>routed_to_role</code> to the matching <code>RoleInboxView</code>, where handlers acknowledge, fulfil, or reject with actor and timestamp attribution.</p></div>
-    <div class="qa-item"><div class="qa-q">Q7 (Admin &amp; Audit): Can audit logs or patient files ever be deleted?</div><p class="qa-a">No. <code>Patient</code>, <code>Consent</code>, <code>PatientRecord</code>, and <code>AuditLog</code> override <code>delete()</code> to raise <code>PermissionError</code>, and <code>AuditLog.save()</code> blocks updates.</p></div>
-    <div class="qa-item"><div class="qa-q">Q8 (Render Hosting): How is this deployed with role accounts?</div><p class="qa-a">Via <code>render.yaml</code>, <code>build.sh</code>, <code>gunicorn</code>, <code>WhiteNoise</code>, and standard session login—role accounts are provisioned via Django Admin or <code>seed_demo</code> with credentials stored outside source control.</p></div>
+    <span class="pill">Slide 4 · Database Schema</span>
+    <h2>12 Relational Models &amp; Non-Deletable Guarantees</h2>
+    <div class="flow">
+User (role, department, staff_id) ──&lt; Assignment &gt;── Ward (code, capacity, head_nurse)
+  │                                                      │
+  │                                                      ├──&lt; Patient (HMS-YYYY-NNNN, status)
+  │                                                      │       ├──&lt; Consent (purpose, v1.0, withdrawn_at)
+  │                                                      │       └──&lt; PatientRecord (VITALS/NOTE/MED/DIAG)
+  │                                                      │
+  ├──&lt; Escalation (PEER/SUPERIOR, optional Patient)      └──&lt; Equipment (asset_tag, next_calibration_due)
+  ├──&lt; SupportRequest (category, downtime_status) &gt;───────────────┘
+  └──&lt; MaterialRequest (items, quantity) &gt;─────────────── InventoryItem (sku, reorder_threshold)
+
+AuditLog (actor, action, model_name, object_id, patient_id, changes JSON, timestamp, ip_address)
+    </div>
+    <p style="margin-top:12px;"><strong>Immutability Rule:</strong> <code>Patient.delete()</code>, <code>Consent.delete()</code>, <code>PatientRecord.delete()</code>, and <code>AuditLog.delete()</code> all raise <code>PermissionError</code>. <code>AuditLog.save()</code> forbids modifying existing rows.</p>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide">
+    <span class="pill">Slide 5 · Department &amp; Role Matrix</span>
+    <h2>8 Department Roles &amp; Minimum-Necessary Access</h2>
+    <table>
+      <thead><tr><th>Role</th><th>Department</th><th>Username</th><th>Clinical Charts</th><th>Operational / Audit</th></tr></thead>
+      <tbody>
+        <tr><td>Doctor</td><td>Internal Medicine</td><td><code>dr_ada</code></td><td>Assigned wards only</td><td>Patient audit (assigned wards)</td></tr>
+        <tr><td>Nurse</td><td>Nursing (Medical)</td><td><code>nurse_joy</code></td><td>Assigned wards only</td><td>Onboard, vitals, raise escalations</td></tr>
+        <tr><td>Charge Nurse</td><td>Nursing Supervision</td><td><code>charge_ibrahim</code></td><td>Assigned wards only</td><td>Accept/resolve ward escalations</td></tr>
+        <tr><td>Matron</td><td>Nursing Admin</td><td><code>matron_grace</code></td><td>Assigned wards only</td><td>Facility escalations, requests, audit</td></tr>
+        <tr><td>Support Staff</td><td>Biomedical &amp; Facility</td><td><code>porter_sam</code></td><td>Blocked (403)</td><td>Submit &amp; track operational requests</td></tr>
+        <tr><td>Biomed Tech</td><td>Biomedical Engineering</td><td><code>biomed_samira</code></td><td>Blocked (403)</td><td>Equipment registry, calibration &amp; faults</td></tr>
+        <tr><td>Store Keeper</td><td>Central Medical Store</td><td><code>store_kemi</code></td><td>Blocked (403)</td><td>Material inbox &amp; low-stock alerts</td></tr>
+        <tr><td>Admin</td><td>Hospital IT &amp; Admin</td><td><code>admin_tunde</code></td><td>Blocked on clinical views</td><td>IT ticket desk, staff, wards, audit</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide">
+    <span class="pill">Slide 6 · Security &amp; RBAC Mechanics</span>
+    <h2>How Access Control &amp; Immediate Revocation Work</h2>
+    <ul>
+      <li><strong>Every clinical view</strong> inherits <code>WardAccessRequiredMixin</code>: checks <code>user.is_active</code>, <code>user.is_clinical()</code>, and <code>Assignment.objects.current()</code> (<code>start_date &lt;= today</code> and <code>end_date is None or &gt;= today</code>).</li>
+      <li><strong>Immediate Revocation:</strong> Ending an assignment or setting <code>is_active=False</code> revokes ward access on the very next request.</li>
+      <li><strong>Ward Transfer:</strong> Moving a patient in <code>PatientTransferView</code> updates <code>current_ward</code>, logs the diff, and immediately blocks old-ward clinicians.</li>
+      <li><strong>Django Admin Audit Hook:</strong> <code>PatientAdmin</code>, <code>ConsentAdmin</code>, and <code>PatientRecordAdmin</code> override <code>save_model()</code> to log before/after diffs.</li>
+      <li><strong>Workstation Security:</strong> 30-min idle timeout (<code>SESSION_SAVE_EVERY_REQUEST=True</code>), 12-char password policy, TLS/HSTS in <code>prod.py</code>.</li>
+    </ul>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide">
+    <span class="pill">Slide 7 · NDPA 2023 Compliance</span>
+    <h2>Nigerian Data Protection Act (NDPA 2023) Alignment</h2>
+    <div class="grid">
+      <div class="card"><h3>1. Affirmative Consent</h3><p>No pre-ticked checkbox. Captures plain-language purpose, version (<code>v1.0</code>), actor, and timestamp before admission.</p></div>
+      <div class="card"><h3>2. Safe Withdrawal</h3><p>Confirmation-gated withdrawal records <code>withdrawn_at</code> &amp; reason without deleting historical medical records.</p></div>
+      <div class="card"><h3>3. Minimum Necessary</h3><p>Support, Biomed, Store, and Admin roles never see clinical charts unless explicitly assigned as clinicians.</p></div>
+      <div class="card"><h3>4. Breach &amp; Retention</h3><p>Configurable <code>DATA_RETENTION_DAYS</code> and documented 72-hour NDPC breach-notification runbook in <code>README.md</code>.</p></div>
+    </div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide">
+    <span class="pill amber">Slide 8 · Biomedical &amp; Store Operations</span>
+    <h2>Equipment Registry, Calibration, QR Tags &amp; Inventory</h2>
+    <div class="grid">
+      <div class="card amber"><h3>Equipment Registry</h3><p>Tracks monitors, infusion pumps, centrifuges, and autoclaves by <code>asset_tag</code>, serial, ward, and warranty.</p></div>
+      <div class="card amber"><h3>Calibration Alerts</h3><p><code>is_calibration_overdue</code> flags devices like <code>BME-GMW-002</code> before clinical drift occurs.</p></div>
+      <div class="card amber"><h3>2-Tap QR Fault Tickets</h3><p>Scanning <code>/requests/equipment/&lt;tag&gt;/</code> pre-fills a fault ticket with <code>downtime_status</code> routed to <code>BIOMED_TECH</code>.</p></div>
+      <div class="card amber"><h3>Store Thresholds</h3><p><code>InventoryItem</code> flags <code>LOW STOCK</code> when <code>quantity_on_hand &lt;= reorder_threshold</code> (cannulas, reagents, spares).</p></div>
+    </div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide">
+    <span class="pill">Slide 9 · Verification &amp; Deployment</span>
+    <h2>16 Automated Tests &amp; Render Cloud Deployment</h2>
+    <ul>
+      <li><strong>Test Coverage (<code>pytest -v</code> — 16 passed):</strong> RBAC cross-ward &amp; support <code>403</code>, assignment-end &amp; deactivation revocation, mandatory consent &amp; withdrawal, before/after <code>AuditLog</code> diffs, Django Admin audit logging, <code>BIOMED_TECH</code> equipment tickets, wristband lookup, and <code>prod.py</code> TLS settings.</li>
+      <li><strong>System Checks:</strong> <code>manage.py check --deploy</code> passes with <strong>0 issues</strong>.</li>
+      <li><strong>Render Hosting:</strong> <code>render.yaml</code> + <code>build.sh</code> + <code>Procfile</code> (<code>gunicorn</code>) + <code>WhiteNoise</code> static serving + PostgreSQL.</li>
+      <li><strong>Mobile Support:</strong> Responsive Tailwind cards (<code>md:hidden</code>) work in mobile browsers today; easily extensible to an installable PWA for camera QR scanning.</li>
+    </ul>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide">
+    <span class="pill">Slide 10 · Lecturer Q&amp;A (Clinical &amp; Security)</span>
+    <h2>Defense Q&amp;A: Clinical Access, Audit &amp; NDPA</h2>
+    <div class="qa-item"><div class="qa-q">Q1: How do you prove a nurse cannot open a patient in another ward?</div><p class="qa-a"><code>WardAccessRequiredMixin</code> checks <code>Assignment.objects.current()</code> on every clinical request. Automated tests in <code>test_phase2_patients.py</code> and <code>test_phase5_biomed.py</code> verify <code>403 Forbidden</code> for cross-ward nurses, support staff, and transferred patients.</p></div>
+    <div class="qa-item"><div class="qa-q">Q2: Can an Admin bypass the audit trail using Django Admin?</div><p class="qa-a">No. <code>PatientAdmin</code>, <code>ConsentAdmin</code>, and <code>PatientRecordAdmin</code> override <code>save_model()</code> to log before/after diffs in <code>AuditLog</code>, verified by <code>test_django_admin_edit_writes_audit_log</code>.</p></div>
+    <div class="qa-item"><div class="qa-q">Q3: What happens if a patient withdraws consent?</div><p class="qa-a"><code>ConsentWithdrawView</code> requires a confirmation checkbox + dialog, records <code>withdrawn_at</code> and reason in <code>AuditLog</code>, and preserves historical care records per facility retention policy.</p></div>
+  </section>
+
+  <!-- Slide 11 -->
+  <section class="slide">
+    <span class="pill amber">Slide 11 · Lecturer Q&amp;A (Biomedical, Tech &amp; Scaling)</span>
+    <h2>Defense Q&amp;A: Biomedical, OCR &amp; Mobile</h2>
+    <div class="qa-item"><div class="qa-q">Q4: How do Biomedical Technicians work without leaking patient data?</div><p class="qa-a"><code>BIOMED_TECH</code> is a non-clinical support role. Patient routes return <code>403</code>, while <code>/requests/equipment/</code> and <code>/requests/inbox/</code> show only asset tags, calibration dates, downtime status, and repair notes.</p></div>
+    <div class="qa-item"><div class="qa-q">Q5: Can hospitals migrate paper records using OCR?</div><p class="qa-a">Yes, via a human-in-the-loop "Scan &rarr; Extract (Tesseract/Textract) &rarr; Verify" staging form that pre-fills <code>PatientOnboardingForm</code> and still requires nurse verification and affirmative consent.</p></div>
+    <div class="qa-item"><div class="qa-q">Q6: How does this work on mobile devices?</div><p class="qa-a">Responsive mobile cards and navigation already run in any phone browser; adding a PWA <code>manifest.json</code> + service worker enables Home Screen installation and camera QR scanning.</p></div>
   </section>
 </div>
 
 <div class="controls">
   <button class="btn sec" onclick="step(-1)">&larr; Previous</button>
-  <span id="counter" style="font-size:14px;font-weight:600;">Slide 1 / 5</span>
+  <span id="counter" style="font-size:14px;font-weight:600;">Slide 1 / 11</span>
   <button class="btn" onclick="step(1)">Next &rarr;</button>
 </div>
 <script>
