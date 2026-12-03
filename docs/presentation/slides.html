@@ -145,7 +145,7 @@
     <div class="qa-item"><div class="qa-q">Q5 (Support Staff): Can porters or biomedical support see patient diagnoses?</div><p class="qa-a">No. <code>MaterialRequest</code> and <code>SupportRequest</code> contain only operational fields, and support roles get <code>403 Forbidden</code> on all clinical routes.</p></div>
     <div class="qa-item"><div class="qa-q">Q6 (Store Keeper): How are requests routed and closed?</div><p class="qa-a">Tickets route via <code>routed_to_role</code> to the matching <code>RoleInboxView</code>, where handlers acknowledge, fulfil, or reject with actor and timestamp attribution.</p></div>
     <div class="qa-item"><div class="qa-q">Q7 (Admin &amp; Audit): Can audit logs or patient files ever be deleted?</div><p class="qa-a">No. <code>Patient</code>, <code>Consent</code>, <code>PatientRecord</code>, and <code>AuditLog</code> override <code>delete()</code> to raise <code>PermissionError</code>, and <code>AuditLog.save()</code> blocks updates.</p></div>
-    <div class="qa-item"><div class="qa-q">Q8 (Render Hosting): How is this deployed with default test credentials?</div><p class="qa-a">Via <code>render.yaml</code>, <code>build.sh</code>, <code>gunicorn</code>, <code>WhiteNoise</code>, and <code>SHOW_DEMO_CREDENTIALS=True</code> + <code>DEMO_USER_PASSWORD</code> in Render environment variables.</p></div>
+    <div class="qa-item"><div class="qa-q">Q8 (Render Hosting): How is this deployed with role accounts?</div><p class="qa-a">Via <code>render.yaml</code>, <code>build.sh</code>, <code>gunicorn</code>, <code>WhiteNoise</code>, and standard session login—role accounts are provisioned via Django Admin or <code>seed_demo</code> with credentials stored outside source control.</p></div>
   </section>
 </div>
 

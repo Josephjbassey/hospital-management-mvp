@@ -20,8 +20,6 @@ services:
         value: "1800"
       - key: ENABLE_2FA
         value: "False"
-      - key: SHOW_DEMO_CREDENTIALS
-        value: "True"
       - key: DEMO_USER_PASSWORD
         sync: false
 

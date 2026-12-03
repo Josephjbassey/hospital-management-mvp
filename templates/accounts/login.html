@@ -26,31 +26,4 @@
         </button>
     </form>
 </div>
-
-{% if show_demo_credentials and demo_users %}
-<div class="max-w-2xl mx-auto mt-6 bg-white rounded-xl border border-slate-200 p-6">
-    <div class="flex items-center justify-between mb-3">
-        <div>
-            <h2 class="text-sm font-semibold text-slate-900">Department &amp; Role Demo Accounts</h2>
-            <p class="text-xs text-slate-600">Select any role to auto-fill credentials for testing.</p>
-        </div>
-        {% if demo_default_password %}
-        <span class="font-mono text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-700">Default password configured</span>
-        {% endif %}
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        {% for u in demo_users %}
-        <button type="button"
-                onclick="document.getElementById('id_username').value='{{ u.username }}'; {% if demo_default_password %}document.getElementById('id_password').value='{{ demo_default_password|escapejs }}';{% endif %}"
-                class="text-left p-3 rounded-lg border border-slate-200 hover:border-teal-600 hover:bg-teal-50/40 transition flex items-center justify-between">
-            <div>
-                <div class="font-semibold text-slate-900">{{ u.get_role_display }}</div>
-                <div class="text-slate-600">{{ u.department }} &middot; <span class="font-mono">{{ u.username }}</span></div>
-            </div>
-            <span class="text-teal-800 font-medium">Fill</span>
-        </button>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
 {% endblock %}

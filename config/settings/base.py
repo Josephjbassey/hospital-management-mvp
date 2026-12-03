@@ -10,7 +10,6 @@ env = environ.Env(
     DATA_RETENTION_DAYS=(int, 2555),
     SESSION_COOKIE_AGE=(int, 1800),
     ENABLE_2FA=(bool, False),
-    SHOW_DEMO_CREDENTIALS=(bool, False),
 )
 
 env_file = BASE_DIR / ".env"
@@ -23,7 +22,6 @@ ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
 ENABLE_2FA = env("ENABLE_2FA")
 DATA_RETENTION_DAYS = env("DATA_RETENTION_DAYS")
-SHOW_DEMO_CREDENTIALS = env("SHOW_DEMO_CREDENTIALS")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
