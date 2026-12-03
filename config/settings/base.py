@@ -10,6 +10,7 @@ env = environ.Env(
     DATA_RETENTION_DAYS=(int, 2555),
     SESSION_COOKIE_AGE=(int, 1800),
     ENABLE_2FA=(bool, False),
+    SHOW_DEMO_CREDENTIALS=(bool, False),
 )
 
 env_file = BASE_DIR / ".env"
@@ -22,6 +23,7 @@ ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
 ENABLE_2FA = env("ENABLE_2FA")
 DATA_RETENTION_DAYS = env("DATA_RETENTION_DAYS")
+SHOW_DEMO_CREDENTIALS = env("SHOW_DEMO_CREDENTIALS")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -47,6 +49,7 @@ if ENABLE_2FA:
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -109,6 +112,11 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

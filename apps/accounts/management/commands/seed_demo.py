@@ -1,3 +1,4 @@
+import os
 from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
@@ -17,10 +18,17 @@ from apps.wards.models import Assignment, Ward
 class Command(BaseCommand):
     help = "Seed demo data: 2 wards, all 7 staff roles, 5 patients with consent, requests, and escalations."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--reset-passwords",
+            action="store_true",
+            help="Update existing demo users to the configured DEMO_USER_PASSWORD.",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
         today = timezone.localdate()
-        demo_password = f"{get_random_string(10)}!1A"
+        demo_password = os.environ.get("DEMO_USER_PASSWORD") or f"{get_random_string(10)}!1A"
 
         # 1. Create 2 wards
         ward_med, _ = Ward.objects.get_or_create(
@@ -32,36 +40,40 @@ class Command(BaseCommand):
             defaults={"name": "Surgical Ward", "ward_type": Ward.WardType.SURGICAL, "capacity": 18},
         )
 
-        # 2. Create users for every role
+        # 2. Create users for every role & department
         role_specs = [
-            ("dr_ada", "Ada", "Nwosu", User.Role.DOCTOR, "DOC-001", ward_med),
-            ("nurse_joy", "Joy", "Olawale", User.Role.NURSE, "NRS-001", ward_med),
-            ("charge_ibrahim", "Ibrahim", "Sani", User.Role.CHARGE_NURSE, "CHN-001", ward_med),
-            ("matron_grace", "Grace", "Eze", User.Role.MATRON, "MAT-001", ward_surg),
-            ("porter_sam", "Samuel", "Okon", User.Role.SUPPORT_STAFF, "SUP-001", None),
-            ("store_kemi", "Kemi", "Balogun", User.Role.STORE_KEEPER, "STR-001", None),
-            ("admin_tunde", "Tunde", "Adebayo", User.Role.ADMIN, "ADM-001", None),
+            ("dr_ada", "Ada", "Nwosu", User.Role.DOCTOR, "Internal Medicine", "DOC-001", ward_med),
+            ("nurse_joy", "Joy", "Olawale", User.Role.NURSE, "Nursing (Medical)", "NRS-001", ward_med),
+            ("charge_ibrahim", "Ibrahim", "Sani", User.Role.CHARGE_NURSE, "Nursing Supervision", "CHN-001", ward_med),
+            ("matron_grace", "Grace", "Eze", User.Role.MATRON, "Nursing Administration", "MAT-001", ward_surg),
+            ("porter_sam", "Samuel", "Okon", User.Role.SUPPORT_STAFF, "Biomedical & Facility Support", "SUP-001", None),
+            ("store_kemi", "Kemi", "Balogun", User.Role.STORE_KEEPER, "Central Medical Store", "STR-001", None),
+            ("admin_tunde", "Tunde", "Adebayo", User.Role.ADMIN, "Hospital IT & Admin", "ADM-001", None),
         ]
 
         users = {}
         created_credentials = []
-        for username, first, last, role, staff_id, assigned_ward in role_specs:
+        for username, first, last, role, department, staff_id, assigned_ward in role_specs:
             user, created = User.objects.get_or_create(
                 username=username,
                 defaults={
                     "first_name": first,
                     "last_name": last,
                     "role": role,
+                    "department": department,
                     "staff_id": staff_id,
                     "is_active_duty": True,
                     "is_staff": role == User.Role.ADMIN,
                     "is_superuser": role == User.Role.ADMIN,
                 },
             )
-            if created:
+            if not created and user.department != department:
+                user.department = department
+                user.save(update_fields=["department"])
+            if created or options.get("reset_passwords"):
                 user.set_password(demo_password)
                 user.save()
-                created_credentials.append((username, role, demo_password))
+                created_credentials.append((username, role, department, demo_password))
             users[role] = user
 
             if assigned_ward is not None:
@@ -179,8 +191,8 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("Demo data seeded successfully."))
         if created_credentials:
-            self.stdout.write("Demo credentials (local dev only):")
-            for uname, role, pwd in created_credentials:
-                self.stdout.write(f"  - {uname} ({role}): {pwd}")
+            self.stdout.write("Demo credentials (local/staging demo):")
+            for uname, role, dept, pwd in created_credentials:
+                self.stdout.write(f"  - {uname} ({role} · {dept}): {pwd}")
         else:
             self.stdout.write("Demo users already existed; passwords were not modified.")

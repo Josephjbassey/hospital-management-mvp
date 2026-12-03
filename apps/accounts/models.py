@@ -41,6 +41,7 @@ class User(AbstractUser):
         default=Role.SUPPORT_STAFF,
         db_index=True,
     )
+    department = models.CharField(max_length=64, default="General", blank=True)
     staff_id = models.CharField(max_length=32, unique=True, db_index=True)
     phone = models.CharField(max_length=20, blank=True)
     is_active_duty = models.BooleanField(default=True)
